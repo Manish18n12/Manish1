@@ -65,7 +65,7 @@ export const CERTIFICATIONS = [
 
 export const SOCIAL_LINKS = {
   github: 'https://github.com/Manish18n12',
-  linkedin: 'https://www.linkedin.com/in/manish-n-20b3b3293/',
+  linkedin: 'https://www.linkedin.com/in/n-manish-dharshan-20b3b3293/',
   email: 'manish18n12@gmail.com',
   calendly: 'https://calendly.com/manish18n12/30min?preview_source=et_card&month=2026-02'
 };
