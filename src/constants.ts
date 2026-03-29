@@ -6,14 +6,24 @@ export const PROJECTS: Project[] = [
     title: 'AI-Based Gym Assistant',
     description: 'An AI-powered application that detects body movement to count exercise repetitions in real time using computer vision techniques for form correction.',
     tags: ['Python', 'OpenCV', 'MediaPipe', 'NumPy', 'Machine Learning'],
-    image: '', // Removed image as requested
+    image: '',
+    link: '',
   },
   {
-    id: 'marine-monitoring',
-    title: 'IoT Marine Monitoring',
-    description: 'A marine monitoring system using Raspberry Pi to collect and monitor environmental data in real time with automated alert mechanisms.',
-    tags: ['Raspberry Pi', 'Python', 'Sensors', 'IoT'],
-    image: '', // Removed image as requested
+    id: 'ai-cli',
+    title: 'AI-Assisted Command-Line Interface',
+    description: 'A next-gen CLI that lets users run commands in plain English. The AI interprets natural language, generates valid shell commands, and executes them securely — with role-based access control, risk detection, command preview, and an admin dashboard for monitoring and user management.',
+    tags: ['Python', 'AI', 'Shell', 'Auth', 'Agile', 'MS Planner'],
+    image: '',
+    link: '',
+  },
+  {
+    id: 'cloud-drive',
+    title: 'AI-Powered Cloud Drive',
+    description: 'A smart cloud storage platform built with Claude AI integration, featuring intelligent file management, natural language file search, auto-tagging, and an intuitive dashboard — deployed on Vercel with persistent storage.',
+    tags: ['React', 'TypeScript', 'Claude AI', 'Vercel', 'Node.js'],
+    image: '',
+    link: '',
   },
 ];
 
@@ -22,21 +32,31 @@ export const SKILLS: Skill[] = [
   { name: 'Java', category: 'Frontend' },
   { name: 'JavaScript', category: 'Frontend' },
   { name: 'C++', category: 'Frontend' },
+  { name: 'TypeScript', category: 'Frontend' },
   { name: 'React', category: 'Backend' },
   { name: 'Node.js', category: 'Backend' },
   { name: 'TensorFlow', category: 'Backend' },
-  { name: 'MySQL', category: 'Backend' },
+  { name: 'OpenCV', category: 'Backend' },
+  { name: 'MediaPipe', category: 'Backend' },
   { name: 'Git', category: 'Tools' },
   { name: 'GitHub', category: 'Tools' },
   { name: 'VS Code', category: 'Tools' },
   { name: 'Docker', category: 'Tools' },
-  { name: 'HTML/CSS', category: 'Design' },
+  { name: 'AWS Cloud', category: 'Tools' },
   { name: 'DSA', category: 'Design' },
   { name: 'DBMS', category: 'Design' },
-  { name: 'OODP', category: 'Design' },
+  { name: 'Machine Learning', category: 'Design' },
+  { name: 'Computer Vision', category: 'Design' },
+  { name: 'Gen AI', category: 'Design' },
 ];
 
 export const EXPERIENCES: Experience[] = [
+  {
+    company: 'Amdox Technologies',
+    role: 'Software Development Intern',
+    period: 'Internship',
+    description: 'Worked as a software development intern at Amdox Technologies, contributing to real-world development projects, collaborating with the engineering team, and gaining hands-on experience with modern development tools and practices.',
+  },
   {
     company: '1Stop.ai',
     role: 'Web Development Intern',
@@ -50,6 +70,16 @@ export const CERTIFICATIONS = [
     title: 'Oracle Cloud Infrastructure 2025 – AI Foundations Associate',
     issuer: 'Oracle',
     date: 'Oct 2025',
+  },
+  {
+    title: 'AWS Cloud Practitioner',
+    issuer: 'Amazon Web Services',
+    date: '2025',
+  },
+  {
+    title: 'Generative AI Practitioner',
+    issuer: 'AWS / Google',
+    date: '2025',
   },
   {
     title: 'Full Stack Development with React & Node.js',
