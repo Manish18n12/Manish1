@@ -66,6 +66,7 @@ export default function App() {
       {/* Navigation */}
       <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-4xl">
         <div className="glass px-5 sm:px-8 py-3 sm:py-4 rounded-full flex justify-between sm:justify-center items-center">
+          {/* Mobile: logo + hamburger */}
           <span className="sm:hidden text-xs font-bold tracking-widest uppercase text-accent">Portfolio</span>
           <button
             className="sm:hidden text-white p-1"
@@ -74,11 +75,12 @@ export default function App() {
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
+          {/* Desktop nav */}
           <div className="hidden sm:flex gap-8 md:gap-12">
             {navItems.map((item, i) => (
               <motion.a
                 key={item}
-                href={`#${item.toLowerCase()}`}
+                href={"#" + item.toLowerCase()}
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
@@ -89,6 +91,7 @@ export default function App() {
             ))}
           </div>
         </div>
+        {/* Mobile dropdown */}
         {menuOpen && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -96,9 +99,9 @@ export default function App() {
             className="glass mt-2 rounded-2xl px-6 py-4 flex flex-col gap-4 sm:hidden"
           >
             {navItems.map((item) => (
-              
+              <a
                 key={item}
-                href={`#${item.toLowerCase()}`}
+                href={"#" + item.toLowerCase()}
                 onClick={() => setMenuOpen(false)}
                 className="text-sm uppercase tracking-[0.2em] font-bold hover:text-accent transition-colors py-1"
               >
@@ -152,7 +155,7 @@ export default function App() {
             transition={{ delay: 1 }}
             className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-8"
           >
-            
+            <a
               href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -260,6 +263,7 @@ export default function App() {
           </motion.div>
 
           <div className="space-y-10 sm:space-y-12">
+            {/* Experience */}
             <div>
               <h2 className="text-xs sm:text-sm uppercase tracking-[0.4em] text-accent mb-6 sm:mb-8 font-bold">Experience</h2>
               {EXPERIENCES.map((exp, i) => (
@@ -269,7 +273,7 @@ export default function App() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="glass p-7 sm:p-10 rounded-[2rem] sm:rounded-[2.5rem] glass-hover mb-4"
+                  className="glass p-7 sm:p-10 rounded-[2rem] sm:rounded-[2.5rem] glass-hover"
                 >
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-0 mb-4 sm:mb-6">
                     <div>
@@ -283,7 +287,8 @@ export default function App() {
               ))}
             </div>
 
-            <div>
+            {/* Certifications */}
+            <div className="mt-10 sm:mt-12">
               <h2 className="text-xs sm:text-sm uppercase tracking-[0.4em] text-accent mb-6 sm:mb-8 font-bold">Certifications</h2>
               <div className="space-y-3 sm:space-y-4">
                 {CERTIFICATIONS.map((cert, i) => (
@@ -367,8 +372,9 @@ export default function App() {
               <p className="text-muted text-base sm:text-lg mb-8 sm:mb-12 font-medium">
                 Whether you have a question or just want to say hi, my inbox is always open.
               </p>
+
               <div className="flex flex-col gap-4 sm:gap-6">
-                
+                <a
                   href={SOCIAL_LINKS.calendly}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -383,7 +389,7 @@ export default function App() {
                     { icon: Linkedin, href: SOCIAL_LINKS.linkedin },
                     { icon: Mail, href: `mailto:${SOCIAL_LINKS.email}` }
                   ].map((social, i) => (
-                    
+                    <a
                       key={i}
                       href={social.href}
                       target="_blank"
