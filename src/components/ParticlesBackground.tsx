@@ -85,7 +85,7 @@ export const ParticlesBackground: React.FC = () => {
         if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
 
         // Draw
-        ctx.fillStyle = 'rgba(0, 112, 243, 0.6)'; // More opaque
+        ctx.fillStyle = 'rgba(139, 92, 246, 0.7)';
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
@@ -96,7 +96,7 @@ export const ParticlesBackground: React.FC = () => {
           const dy2 = p.y - p2.y;
           const distance2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
           if (distance2 < 100) {
-            ctx.strokeStyle = `rgba(0, 112, 243, ${1 - distance2 / 100})`;
+            ctx.strokeStyle = `rgba(139, 92, 246, ${1 - distance2 / 100})`;
             ctx.lineWidth = 0.5;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
