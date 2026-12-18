@@ -2,6 +2,22 @@ import { Project, Skill, Experience } from './types';
 
 export const PROJECTS: Project[] = [
   {
+    id: 'sr-stores',
+    title: 'SR Stores: Retail Platform (Live)',
+    description: 'Built and deployed as sole developer for a family-run grocery store: an admin app for inventory, billing and a digital credit book, plus a bilingual (English/Tamil) customer app for online orders with delivery slots and OpenStreetMap address pins. Server-side security with Firestore Security Rules and 1,000+ automated tests. Built with Claude Code.',
+    tags: ['React Native', 'React', 'TypeScript', 'Firebase', 'PWA', 'Claude Code'],
+    image: '',
+    link: 'https://sr-stores-150a5.web.app',
+  },
+  {
+    id: 'rag-resume-job-matcher',
+    title: 'RAG Resume & Job Matcher',
+    description: 'Ranks resumes against a job description with hybrid search: BM25 plus all-MiniLM-L6-v2 embeddings in ChromaDB, fused with Reciprocal Rank Fusion. Gemini writes a structured JSON match report from retrieved evidence only. Includes Hit@k/MRR evaluation, a FastAPI service and offline pytest tests.',
+    tags: ['Python', 'RAG', 'ChromaDB', 'Sentence Transformers', 'Gemini', 'FastAPI'],
+    image: '',
+    repo: 'https://github.com/Manish18n12/rag-resume-job-matcher',
+  },
+  {
     id: 'gym-assistant',
     title: 'AI-Based Gym Assistant',
     description: 'An AI-powered application that detects body movement to count exercise repetitions in real time using computer vision techniques for form correction.',

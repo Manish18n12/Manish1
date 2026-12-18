@@ -21,6 +21,7 @@ import {
   Monitor,
   Terminal,
   Database,
+  ExternalLink,
   Menu,
   X,
 } from 'lucide-react';
@@ -190,7 +191,7 @@ export default function App() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
           {PROJECTS.map((project, i) => {
-            const icons = [Monitor, Terminal, Database];
+            const icons = [Monitor, Database, Cpu, Terminal, Layers];
             const Icon = icons[i] || Layers;
             return (
               <motion.div
@@ -209,6 +210,22 @@ export default function App() {
                   <p className="text-muted leading-relaxed mb-6 sm:mb-8 flex-grow font-medium text-sm">
                     {project.description}
                   </p>
+                  {(project.link || project.repo) && (
+                    <div className="flex flex-wrap gap-3 mb-5">
+                      {project.link && (
+                        <a href={project.link} target="_blank" rel="noopener noreferrer"
+                           className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent glass px-4 py-2 rounded-full border-accent/20 hover:bg-accent/10 transition-colors">
+                          <ExternalLink className="w-4 h-4" /> Live app
+                        </a>
+                      )}
+                      {project.repo && (
+                        <a href={project.repo} target="_blank" rel="noopener noreferrer"
+                           className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent glass px-4 py-2 rounded-full border-accent/20 hover:bg-accent/10 transition-colors">
+                          <Github className="w-4 h-4" /> Code
+                        </a>
+                      )}
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2 mt-auto">
                     {project.tags.map(tag => (
                       <span key={tag} className="text-[9px] sm:text-[10px] uppercase tracking-widest text-accent glass px-3 py-1 rounded-full border-accent/10 font-bold">
