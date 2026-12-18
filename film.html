@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>N Manish Dharshan · The film</title>
+    <meta name="description" content="N Manish Dharshan, final-year B.Tech AI student (2027). AI engineer and full-stack developer: RAG, LLM apps, REST APIs and React. A journey in eight chapters." />
+    <meta name="theme-color" content="#010104" />
+    <meta property="og:title" content="N Manish Dharshan · The film" />
+    <meta property="og:description" content="A journey in eight chapters, from a home galaxy to the other side of a black hole." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23010104'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23ede6da' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23000'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet" />
+    <style>
+      .hud-right { display: flex; gap: 26px; }
+      .hud.top .brand { display: inline-flex; align-items: center; gap: 10px; }
+      .hud.top .brand svg { width: 14px; height: 10px; }
+      body .p-horizon .inner, body .p-end .inner { max-width: min(1040px, 100%); }
+      body .p-horizon .title, body .p-end .title { max-width: 100%; overflow-wrap: anywhere; }
+      body .kicker, body .title { text-shadow: 0 0 14px rgba(1, 1, 4, 0.95), 0 0 3px rgba(1, 1, 4, 0.9); }
+      @media (max-width: 760px) {
+        .hud-right { gap: 16px; }
+        .hud.top .brand, .hud.top .hud-link { letter-spacing: 0.2em; font-size: 10px; }
+        .hud.top .brand .nm { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="lb" id="lb-top" aria-hidden="true"></div>
+    <div class="lb" id="lb-bot" aria-hidden="true"></div>
+
+    <div id="loader" aria-hidden="true">
+      <p><span>N Manish Dharshan</span><small>A journey in eight chapters</small></p>
+    </div>
+
+    <header class="hud top">
+      <a class="brand" href="/" aria-label="Home"><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M14 5H2M5 1 1 5l4 4" fill="none" stroke="currentColor" stroke-width="1"/></svg>Home<span class="nm">&nbsp;· N. Manish Dharshan</span></a>
+      <span class="hud-right"><a class="hud-link" href="/quick">Quick view</a><a class="hud-link resume" href="/Manish_Dharshan_Resume.pdf" download="Manish_Dharshan_Resume.pdf">Résumé</a></span>
+    </header>
+
+    <nav id="rail" class="hud" aria-label="Chapters"></nav>
+
+    <div class="hud bottom" aria-hidden="true">
+      <span id="counter">Prologue</span>
+      <span id="counter-name">Home galaxy</span>
+      <span class="progress"><i id="bar"></i></span>
+    </div>
+
+    <main id="stage"></main>
+    <div id="scroller" aria-hidden="true"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

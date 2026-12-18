@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>N Manish Dharshan · Quick view</title>
+<meta name="description" content="N Manish Dharshan, AI engineer and full-stack developer. Final-year B.Tech AI at SRM, graduating 2027. Open to January to June 2027 internships." />
+<meta name="theme-color" content="#0d0c0b" />
+<meta property="og:title" content="N Manish Dharshan · AI Engineer" />
+<meta property="og:description" content="AI engineer and full-stack developer. Experience, projects, skills and résumé on one page." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #0d0c0b; --card: #161412; --card2: #1c1a17;
+  --ink: #f2ece2; --ink2: rgba(242,236,226,.76); --ink3: rgba(242,236,226,.5);
+  --line: rgba(242,236,226,.09); --warm: #e9b87e; --green: #8fe3b0;
+  --sans: 'Jost', ui-sans-serif, system-ui, sans-serif; --serif: 'Newsreader', Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.62 var(--serif); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 1px solid var(--warm); outline-offset: 3px; border-radius: 8px; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 18px 64px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+
+/* sticky bar: home, sections, film */
+.bar { position: sticky; top: 0; z-index: 5; background: rgba(13,12,11,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar .in { max-width: 720px; margin: 0 auto; padding: 0 18px; height: 52px; display: flex; align-items: center; gap: 14px; font: 500 13px/1 var(--sans); }
+.home { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); flex: none; }
+.home svg { width: 16px; height: 16px; }
+.toc { flex: 1; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); }
+.toc::-webkit-scrollbar { display: none; }
+.toc a { flex: none; padding: 7px 11px; border-radius: 999px; color: var(--ink3); transition: background .25s, color .25s; }
+.toc a.on { background: rgba(242,236,226,.1); color: var(--ink); }
+.film { flex: none; color: var(--warm); display: inline-flex; align-items: center; gap: 6px; }
+.film svg { width: 15px; height: 15px; }
+
+/* intro */
+.intro { padding: 36px 0 0; }
+.intro h1 { font: 500 clamp(30px, 7vw, 42px)/1.1 var(--sans); letter-spacing: -.005em; }
+.intro .role { margin-top: 6px; font-size: 19px; color: var(--ink2); }
+.pill { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(143,227,176,.08); border: 1px solid rgba(143,227,176,.25); font: 500 12.5px/1 var(--sans); }
+.pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.cta { margin-top: 22px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 14px; white-space: nowrap; border-radius: 12px; font: 500 14.5px/1 var(--sans); transition: background .25s, transform .3s; }
+.btn:active { transform: scale(.98); }
+.btn.main { background: var(--ink); color: #0d0c0b; }
+.btn.main:hover { background: #fff; }
+.btn svg { width: 17px; height: 17px; }
+.chips { display: flex; gap: 8px; }
+.chip { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--ink2); transition: border-color .25s, color .25s; }
+.chip:hover { border-color: rgba(242,236,226,.3); color: var(--ink); }
+.chip svg { width: 19px; height: 19px; }
+
+/* about */
+.about { margin-top: 28px; }
+.about .lead { font-size: clamp(20px, 4.6vw, 23px); line-height: 1.45; color: var(--ink); }
+.facts { margin: 20px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.facts div { background: var(--card2); border-radius: 12px; padding: 12px 14px; }
+.facts dt { font: 500 11.5px/1 var(--sans); color: var(--warm); letter-spacing: .02em; }
+.facts dd { margin-top: 6px; font: 400 14.5px/1.35 var(--sans); color: var(--ink); }
+.about p + p { margin-top: 12px; }
+.about p:not(.lead) { color: var(--ink2); font-size: 16.5px; }
+
+/* sections */
+section { margin-top: 44px; }
+h2 { display: flex; align-items: baseline; gap: 10px; font: 500 22px/1.2 var(--sans); margin-bottom: 14px; }
+h2 small { font: 400 13px/1 var(--sans); color: var(--ink3); }
+.stack { display: grid; gap: 12px; }
+
+.job .top, .proj .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.job h3, .proj h3 { font: 500 18.5px/1.25 var(--sans); }
+.job .who { margin-top: 3px; font: 400 14px/1.3 var(--sans); color: var(--ink3); }
+.date { flex: none; font: 500 12px/1 var(--sans); color: var(--ink2); background: var(--card2); padding: 7px 10px; border-radius: 999px; }
+.job ul { margin-top: 12px; list-style: none; display: grid; gap: 8px; }
+.job li { position: relative; padding-left: 16px; font-size: 16px; line-height: 1.5; color: var(--ink2); }
+.job li::before { content: ''; position: absolute; left: 0; top: .66em; width: 5px; height: 5px; border-radius: 50%; background: var(--warm); }
+
+.proj p { margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--ink2); }
+.proj .meta { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.tags li { font: 400 12.5px/1 var(--sans); color: var(--ink2); background: var(--card2); padding: 6px 9px; border-radius: 7px; }
+.code { display: inline-flex; align-items: center; gap: 5px; font: 500 13.5px/1 var(--sans); color: var(--warm); padding: 6px 0; }
+.code svg { width: 14px; height: 14px; }
+.soon { font: 500 11.5px/1 var(--sans); color: var(--warm); background: rgba(233,184,126,.12); padding: 5px 8px; border-radius: 999px; }
+
+.skills { display: grid; gap: 18px; }
+.skills h3 { font: 500 13px/1 var(--sans); color: var(--ink3); margin-bottom: 9px; letter-spacing: .02em; }
+
+.list { list-style: none; }
+.list li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; padding: 13px 0; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; padding-top: 0; }
+.list li:last-child { padding-bottom: 0; }
+.list b { font: 500 16px/1.35 var(--sans); }
+.list span { font: 400 13.5px/1.35 var(--sans); color: var(--ink3); }
+.list .gold b { color: var(--warm); }
+
+footer { margin-top: 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font: 400 13.5px/1.5 var(--sans); color: var(--ink3); }
+footer a { color: var(--ink2); }
+footer a:hover { color: var(--ink); }
+
+@media (min-width: 720px) {
+  .wrap { padding: 0 24px 80px; }
+  .card { padding: 26px 28px; }
+  .facts { grid-template-columns: repeat(4, 1fr); }
+  .skills { grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+}
+@media (max-width: 420px) { .film span { display: none; } .chip { width: 40px; height: 48px; } .chips { gap: 5px; } .btn { padding: 0 10px; font-size: 14px; } .dl { display: none; } .btn.main { text-transform: capitalize; } }
+@media print { .bar, .cta { display: none; } body { background: #fff; color: #000; } .card { border-color: #ddd; background: #fff; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="in">
+    <a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 12H6M11 7l-5 5 5 5"/></svg>Home</a>
+    <nav class="toc" aria-label="Sections">
+      <a href="#about" class="on">About</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#education">Education</a>
+    </nav>
+    <a class="film" href="/film"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)"/></svg><span>Film</span></a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>N Manish Dharshan</h1>
+    <p class="role">AI engineer and full-stack developer · Chennai, India</p>
+    <p class="pill"><i></i>Open to January – June 2027 internships</p>
+    <div class="cta">
+      <a class="btn main" href="/Manish_Dharshan_Resume.pdf" download="Manish_Dharshan_Resume.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="dl">Download&nbsp;</span>résumé</a>
+      <div class="chips">
+        <a class="chip" data-mail="%VITE_CONTACT_EMAIL%" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></a>
+        <a class="chip" href="https://www.linkedin.com/in/n-manish-dharshan-20b3b3293/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 8.5h-3V20h3V8.5zM5 3.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zM20.5 13.4c0-3-1.6-5.1-4.3-5.1-1.5 0-2.5.8-2.9 1.6V8.5h-3V20h3v-6c0-1.6.6-2.8 2.1-2.8 1.4 0 2.1 1 2.1 2.8v6h3v-6.6z"/></svg></a>
+        <a class="chip" href="https://github.com/Manish18n12" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.6-.2.6-.5v-1.7c-2.6.6-3.2-1.2-3.2-1.2-.4-1.1-1-1.4-1-1.4-.9-.6 0-.6 0-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.3-1-4.3-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.5 1 2.6 0 3.7-2.2 4.5-4.3 4.7.3.3.6.9.6 1.8v2.6c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z"/></svg></a>
+        <a class="chip" href="https://calendly.com/manish18n12/30min" target="_blank" rel="noopener" aria-label="Book a 30-minute call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card about" id="about">
+    <p class="lead">I build AI products end to end, from the retrieval pipeline and the LLM features to the API and the interface people use.</p>
+    <dl class="facts">
+      <div><dt>Focus</dt><dd>LLM &amp; RAG apps, APIs, React</dd></div>
+      <div><dt>Experience</dt><dd>2 full-stack internships</dd></div>
+      <div><dt>Education</dt><dd>B.Tech AI, SRM · 2027</dd></div>
+      <div><dt>Available</dt><dd>Jan – Jun 2027</dd></div>
+    </dl>
+    <p>I'm a final-year Artificial Intelligence student at SRM. I've built a hybrid search engine that blends BM25 with semantic embeddings and a real-time posture coach on MediaPipe and Gemini, shipped production code in two full-stack internships, and won first place in SRM's CINTEL Next Gen AI hackathon.</p>
+    <p>I'm looking for an AI engineering or full-stack internship where I can ship features people rely on.</p>
+  </div>
+
+  <section id="experience">
+    <h2>Experience <small>2 internships</small></h2>
+    <div class="stack">
+      <article class="card job">
+        <div class="top"><div><h3>Amdox</h3><p class="who">Full Stack Developer Intern · Remote</p></div><span class="date">Sep – Nov 2025</span></div>
+        <ul>
+          <li>Built React and TypeScript interfaces and Node.js and Python REST APIs for a web app that became a reference for later projects.</li>
+          <li>Designed MySQL schemas, tuned SQL queries, and built authentication and authorisation.</li>
+          <li>Shipped to production with Docker and cloud services; wrote unit tests and joined code reviews.</li>
+        </ul>
+      </article>
+      <article class="card job">
+        <div class="top"><div><h3>1Stop.ai</h3><p class="who">Full Stack Developer Intern · Remote</p></div></div>
+        <ul>
+          <li>Built database-driven web apps in HTML, CSS, JavaScript, PHP and MySQL, with CRUD and user authentication.</li>
+          <li>Integrated third-party APIs for real-time data and fixed issues to cut latency.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>Projects <small>5</small></h2>
+    <div class="stack">
+      <article class="card proj">
+        <h3>Resume Matcher</h3>
+        <p>Ranks candidates for a job by blending BM25 keyword scores with semantic search, so paraphrased skills that keyword filters miss still count.</p>
+        <div class="meta"><ul class="tags"><li>Python</li><li>BM25</li><li>Sentence Transformers</li><li>ChromaDB</li></ul><a class="code" href="https://github.com/Manish18n12" target="_blank" rel="noopener">View code <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      </article>
+      <article class="card proj">
+        <h3>AI Biomechanics</h3>
+        <p>Tracks 33 body landmarks from a webcam in real time, measures joint angles and uses Gemini to coach your posture.</p>
+        <div class="meta"><ul class="tags"><li>Python</li><li>MediaPipe</li><li>Gemini API</li><li>Streamlit</li></ul><a class="code" href="https://github.com/Manish18n12" target="_blank" rel="noopener">View code <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      </article>
+      <article class="card proj">
+        <h3>EventHub</h3>
+        <p>An event-ticketing API that reserves seats inside a database transaction, so a seat can never be sold twice.</p>
+        <div class="meta"><ul class="tags"><li>Django REST Framework</li><li>SQLite</li></ul><a class="code" href="https://github.com/Manish18n12/EventHub" target="_blank" rel="noopener">View code <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      </article>
+      <article class="card proj">
+        <h3>AI Command Line</h3>
+        <p>Type what you want in plain English and get the system command for it.</p>
+        <div class="meta"><ul class="tags"><li>Python</li><li>Generative AI APIs</li></ul><a class="code" href="https://github.com/Manish18n12" target="_blank" rel="noopener">View code <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      </article>
+      <article class="card proj">
+        <div class="top"><h3>SR Stores</h3><span class="soon">Live</span></div>
+        <p>A live stock, billing and credit platform for a family-run grocery store, built solo. Includes an admin app and a bilingual (English/Tamil) ordering app, server-side security with Firestore rules, and 1,000+ automated tests.</p>
+        <div class="meta"><ul class="tags"><li>React Native</li><li>Expo</li><li>TypeScript</li><li>React</li><li>Firebase</li></ul><a class="code" href="https://sr-stores-150a5.web.app" target="_blank" rel="noopener">View live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <div class="card skills">
+      <div><h3>AI</h3><ul class="tags"><li>LLMs</li><li>RAG</li><li>Hybrid search (BM25 + embeddings)</li><li>Sentence Transformers</li><li>AI agents</li><li>Tool calling</li><li>MCP</li><li>Prompt engineering</li><li>Gemini API</li><li>OpenAI API</li><li>Claude Code</li><li>n8n</li></ul></div>
+      <div><h3>Languages</h3><ul class="tags"><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>Java</li><li>SQL</li><li>HTML</li><li>CSS</li></ul></div>
+      <div><h3>Backend</h3><ul class="tags"><li>Node.js</li><li>Express</li><li>FastAPI</li><li>Django REST Framework</li><li>REST APIs</li><li>Authentication</li></ul></div>
+      <div><h3>Frontend &amp; mobile</h3><ul class="tags"><li>React</li><li>Next.js</li><li>React Native</li><li>Expo</li><li>Vite</li><li>Tailwind CSS</li><li>PWA</li></ul></div>
+      <div><h3>Databases &amp; cloud</h3><ul class="tags"><li>Firebase</li><li>Firestore</li><li>PostgreSQL</li><li>pgvector</li><li>MySQL</li><li>MongoDB</li><li>ChromaDB</li><li>Docker</li></ul></div>
+      <div><h3>Engineering practice</h3><ul class="tags"><li>Git</li><li>GitHub Actions</li><li>CI/CD</li><li>Unit &amp; end-to-end testing</li><li>pytest</li><li>Code reviews</li><li>Linux</li></ul></div>
+    </div>
+  </section>
+
+  <section id="education">
+    <h2>Education &amp; awards</h2>
+    <div class="card">
+      <ul class="list">
+        <li><b>B.Tech, Artificial Intelligence</b><span>SRM IST, Kattankulathur · 2023 – 2027 · CGPA 7.95</span></li>
+        <li class="gold"><b>1st Position, Internal Hackathon</b><span>CINTEL Next Gen AI, SRM</span></li>
+        <li><b>OCI 2025 AI Foundations Associate</b><span>Oracle · Oct 2025</span></li>
+        <li><b>Full Stack Development with React &amp; Node.js</b><span>GeeksforGeeks · May 2025</span></li>
+        <li><b>Programming in Java (Elite)</b><span>NPTEL, IIT Kharagpur · Oct 2024</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer><span>© 2026 N Manish Dharshan<span class="mailtxt"> · <a data-mail="%VITE_CONTACT_EMAIL%" data-show="1"></a></span></span><span><a href="/">Home</a> · <a href="/film">Watch the film</a></span></footer>
+</main>
+
+<script>
+{
+  const links = [...document.querySelectorAll('.toc a')];
+  const ids = links.map((a) => a.getAttribute('href').slice(1));
+  const els = ids.map((id) => document.getElementById(id));
+  const set = (id) => links.forEach((a) => {
+    const on = a.getAttribute('href') === '#' + id;
+    a.classList.toggle('on', on);
+    if (on) a.parentElement.scrollTo({ left: Math.max(0, a.offsetLeft - 24), behavior: 'smooth' });
+  });
+  const io = new IntersectionObserver((entries) => {
+    const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (vis) set(vis.target.id);
+  }, { rootMargin: '-64px 0px -60% 0px' });
+  els.forEach((el) => el && io.observe(el));
+}
+</script>
+<script>
+{
+  document.querySelectorAll('[data-mail]').forEach((a) => {
+    const m = a.dataset.mail;
+    if (!m || m.charAt(0) === '%') { (a.closest('.mailtxt') || a).remove(); return; }
+    a.href = 'mailto:' + m;
+    if (a.dataset.show) a.textContent = m;
+  });
+}
+</script>
+</body>
+</html>
