@@ -36,14 +36,14 @@ export const CHAPTERS_TEXT: Chapter[] = [
     short: 'Who I am',
     title: 'Who I am',
     world: 'Floating islands',
-    line: 'Final-year B.Tech in Artificial Intelligence at SRM, Chennai. I build products end to end, from the database to the screen, and my focus is AI.',
+    line: 'Final-year B.Tech in AI at SRM, Chennai. I build products end to end, with a focus on AI.',
   },
   {
     numeral: 'II',
     short: 'The craft',
     title: 'The craft',
     world: 'Six circles of skill',
-    line: 'Six circles, one craft. Pick a circle to see what I work with.',
+    line: 'Pick a circle to see what I work with.',
   },
   {
     numeral: 'III',
@@ -79,8 +79,8 @@ export const TIMELINE = [
 export const SKILL_GROUPS: { name: string; items: string[] }[] = [
   {
     name: 'AI',
-    items: ['LLMs', 'RAG', 'AI agents', 'Agentic workflows', 'Tool calling', 'MCP', 'LangChain', 'Ollama', 'LLM evaluation',
-      'Hybrid search (BM25 + embeddings)', 'ChromaDB', 'Prompt engineering', 'Gemini API', 'OpenAI API', 'Claude Code'],
+    items: ['LLMs', 'RAG', 'AI agents', 'Tool calling', 'MCP', 'LangChain', 'Ollama', 'LLM evaluation',
+      'Hybrid search (BM25 + embeddings)', 'ChromaDB', 'Gemini API', 'OpenAI API'],
   },
   { name: 'Languages', items: ['Python', 'JavaScript', 'TypeScript', 'Java', 'SQL', 'HTML', 'CSS'] },
   { name: 'Backend', items: ['Node.js', 'Express', 'FastAPI', 'Django REST Framework', 'REST APIs', 'Authentication'] },
@@ -90,8 +90,8 @@ export const SKILL_GROUPS: { name: string; items: string[] }[] = [
     items: ['PostgreSQL', 'MySQL', 'MongoDB', 'SQLite', 'Cloud Firestore', 'Firebase', 'Vector databases'],
   },
   {
-    name: 'Cloud',
-    items: ['Docker', 'Git', 'GitHub Actions', 'CI/CD', 'Unit and end-to-end testing', 'pytest', 'Code reviews', 'Linux'],
+    name: 'DevOps',
+    items: ['Docker', 'Git', 'GitHub Actions', 'CI/CD', 'Unit and end-to-end testing', 'pytest', 'Linux'],
   },
 ];
 
@@ -124,6 +124,7 @@ export const PROJECTS = [
     line: 'Tracks 33 body landmarks from a webcam in real time, measures joint angles and uses Gemini to coach your posture.',
     stack: ['Python', 'MediaPipe', 'Gemini API', 'Streamlit'],
     link: 'https://github.com/Manish18n12',
+    label: 'More on GitHub',
   },
   {
     title: 'EventHub',

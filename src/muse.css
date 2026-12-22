@@ -146,3 +146,40 @@ html body .featured .short { display: none; }
   html body .featured .long { display: none; }
   html body .featured .short { display: inline; }
 }
+
+/* ---------- declutter pass (recruiter review): one copy of each fact ---------- */
+html body .p-hero .skills { display: none; }
+html body .p-hero .status.top { display: none; justify-content: center; margin-top: 10px; }
+html body .endcredits small { display: inline; opacity: .7; }
+html body .hud-link, html body .brand { letter-spacing: 0 !important; text-transform: none !important; }
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  /* top bar: back, sound, résumé */
+  html body .hud-mid, html body .hud-right a[href="/quick"] { display: none !important; }
+  /* hero: name, role, availability, one project, one action */
+  html body .p-hero .status.top { display: inline-flex !important; font-size: 13px; }
+  html body .p-hero .tagline, html body .p-hero .featured.second, html body .p-hero .cta.ghost.resume { display: none !important; }
+  html body .p-hero .actions .cta { flex: 1 1 auto; justify-content: center; }
+  /* chapters: drop the film label, keep the heading */
+  html body .panel .kicker { display: none !important; }
+  html body .panel[data-i="3"] .line { display: none; }
+  html body .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 24px; }
+  html body .tabs::-webkit-scrollbar { display: none; }
+  html body .tab { flex: none; }
+  /* contact: photo, line, email, call, links */
+  html body .p-end .cta.ghost.resume { display: none !important; }
+  html body .endcredits .by { display: none; }
+}
+
+/* ---------- performance pass (motion review) ---------- */
+/* while the camera moves, keep each panel as one GPU layer so it is not re-rastered every frame */
+html body.in3d.moving .panel { will-change: transform; }
+/* one small shadow instead of stacked wide blurs */
+html body.in3d .panel .inner, html body .title, html body .film, html body .kicker, html body .hero-role,
+html body .tagline, html body .skills, html body .stars, html body .line { text-shadow: 0 1px 3px rgba(1, 1, 4, 0.9) !important; }
+html body .panel .inner::before { content: ""; position: absolute; inset: -12% -18%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(3, 2, 10, 0.55), rgba(3, 2, 10, 0.25) 60%, transparent); }
+html body .panel .inner { position: relative; }
+html body .p-hero .inner::before { display: none; }
+/* nothing animates while hidden */
+html body .panel:not(.on) .status i { animation: none !important; }
+html body .rail { -webkit-mask-image: none !important; mask-image: none !important; }

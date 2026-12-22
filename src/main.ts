@@ -1,5 +1,6 @@
 import './style.css';
 import './muse.css';
+import './cosmic.css';
 import { PROFILE, CHAPTERS_TEXT, TIMELINE, SKILL_GROUPS, PROJECTS, EXPERIENCE } from './content';
 import { Space, CHAPTERS } from './space';
 import { initHaptics, haptic } from './haptics';
@@ -33,6 +34,7 @@ panels.push(`
         <p class="kicker r" style="--d:0"><span>${PROFILE.location}</span><i></i><span class="world">SRM · Class of 2027</span></p>
         <h1 class="film"><span class="r" style="--d:1">${PROFILE.first}</span> <span class="r" style="--d:2">${PROFILE.last}</span></h1>
         <p class="hero-role r" style="--d:2">AI Engineer · AI Full-Stack Developer</p>
+        <p class="status top r" style="--d:3"><i></i>${PROFILE.status}</p>
         <p class="tagline r" style="--d:3">I ship real software. AI is my focus.</p>
       </div>
       <div class="rift-gap" aria-hidden="true"></div>
@@ -40,13 +42,12 @@ panels.push(`
         <p class="skills r" style="--d:5"><span>RAG &amp; LLM apps</span><i></i><span>Python · Django REST</span><i></i><span>React · Node.js</span><i></i><span>Cloud · DevOps</span></p>
         <div class="pills r" style="--d:6">
           <a class="featured" href="https://sr-stores-150a5.web.app" target="_blank" rel="noopener"><em>Live</em>SR Stores<span class="long"> · grocery platform, built solo, 1,000+ tests</span><span class="short"> · live, 1,000+ tests</span> ${ext}</a>
-          <a class="featured" href="https://github.com/Manish18n12/rag-resume-job-matcher" target="_blank" rel="noopener"><em>AI</em>Resume Matcher<span class="long"> · hybrid BM25 + embeddings RAG</span><span class="short"> · RAG ranking</span> ${ext}</a>
+          <a class="featured second" href="https://github.com/Manish18n12/rag-resume-job-matcher" target="_blank" rel="noopener"><em>AI</em>Resume Matcher<span class="long"> · hybrid BM25 + embeddings RAG</span><span class="short"> · RAG ranking</span> ${ext}</a>
         </div>
         <div class="actions r" style="--d:7">
           <button class="cta" data-go="1" type="button">Begin the journey ${arrow}</button>
           <a class="cta ghost resume" href="${PROFILE.resume}" download="Manish_Dharshan_Resume.pdf">Résumé</a>
         </div>
-        <p class="status r" style="--d:8"><i></i>${PROFILE.status}</p>
         <p class="hint r" style="--d:10">Drag the rift to pull it open</p>
       </div>
     </div>
@@ -58,7 +59,7 @@ panels.push(`
       <img class="avatar r" style="--d:0" src="/avatar.webp" width="96" height="96" alt="Portrait of N Manish Dharshan" />
       ${head(1)}
       <ol class="timeline">
-        ${TIMELINE.map((t, k) => `<li class="r" style="--d:${6 + k * 0.7}"><span class="when">${t.when}</span><span class="what">${esc(t.what)}<small>${esc(t.where)}</small></span></li>`).join('')}
+        ${TIMELINE.filter((t) => !/^(2023|Sep 2025)/.test(t.when)).map((t, k) => `<li class="r" style="--d:${6 + k * 0.7}"><span class="when">${t.when}</span><span class="what">${esc(t.what)}<small>${esc(t.where)}</small></span></li>`).join('')}
       </ol>
     </div>
   </section>`);
@@ -82,7 +83,7 @@ panels.push(`
         <div class="rail" data-rail="exp">
           ${EXPERIENCE.map((e, k) => `
           <article class="dossier">
-            <p class="tag">${k === 0 ? 'The violet gate' : 'The cyan gate'} <i></i> ${esc(e.when)}</p>
+            <p class="tag">${esc(e.when)}</p>
             <h3>${esc(e.org)}</h3>
             <p class="sub">${esc(e.role)}</p>
             <ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
@@ -101,7 +102,7 @@ panels.push(`
         <div class="rail" data-rail="planets">
           ${PROJECTS.map((p, k) => `
           <article class="dossier">
-            <p class="tag">Planet ${String(k + 1).padStart(2, '0')} <i></i> ${esc(p.world)}</p>
+            <p class="tag">Planet ${String(k + 1).padStart(2, '0')}<span class="wn"> <i></i> ${esc(p.world)}</span></p>
             <h3>${esc(p.title)}</h3>
             <p class="desc">${esc(p.line)}</p>
             <p class="stack">${p.stack.map(esc).join('<i></i>')}</p>
@@ -129,7 +130,7 @@ panels.push(`
         <a href="${PROFILE.github}" target="_blank" rel="noopener">GitHub ${ext}</a>
       </p>
     </div>
-    <p class="endcredits r" style="--d:11">Written, directed and built by ${PROFILE.name} · Chennai, 2026<br /><small>Planet maps: Solar System Scope (CC BY 4.0)</small></p>
+    <p class="endcredits r" style="--d:11"><span class="by">Written, directed and built by ${PROFILE.name} · Chennai, 2026<br /></span><small>Planet maps: Solar System Scope (CC BY 4.0)</small></p>
   </section>`);
 
 $('#stage').innerHTML = panels.join('');
@@ -357,6 +358,7 @@ let intro = reduced ? 0 : 1;
 let started = false;
 let last = performance.now();
 let prev = progress;
+let movingNow = false;
 let vel = 0;
 let lastBar = '';
 let pv = 0;
@@ -389,6 +391,10 @@ function frame(now: number) {
   const v = (progress - prev) / Math.max(dt, 1e-3);
   prev = progress;
   vel += (v - vel) * (1 - Math.exp(-10 * dt));
+  {
+    const mv = !!entry || Math.abs(target - progress) > 0.015 || Math.abs(pv) > 0.02;
+    if (mv !== movingNow) { movingNow = mv; document.body.classList.toggle('moving', mv); }
+  }
 
   for (let i = 0; i < panelEls.length; i++) {
     const el = panelEls[i];
@@ -442,13 +448,20 @@ if (new URLSearchParams(location.search).has('fps')) {
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:50;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.7);color:#4fdcff;font:12px/1.4 monospace;pointer-events:none';
   document.body.appendChild(box);
+  box.style.whiteSpace = 'pre';
   let n = 0, t0 = performance.now(), worst = 0, lastT = t0;
+  const low: (number | null)[] = Array(CHAPTERS).fill(null);
+  const names = ['Rift', 'Islands', 'Skills', 'Gates', 'Planets', 'Black hole'];
   const tick = (t: number) => {
     worst = Math.max(worst, t - lastT);
     lastT = t;
     n++;
     if (t - t0 >= 1000) {
-      box.textContent = `${Math.round((n * 1000) / (t - t0))} fps \u00b7 worst ${Math.round(worst)} ms \u00b7 dpr ${space?.dpr.toFixed(2) ?? '-'}`;
+      const f = Math.round((n * 1000) / (t - t0));
+      const c = Math.max(0, Math.min(CHAPTERS - 1, active));
+      if (t > 6000 && document.visibilityState === 'visible') low[c] = low[c] === null ? f : Math.min(low[c] as number, f);
+      box.textContent = `${f} fps \u00b7 worst ${Math.round(worst)} ms \u00b7 dpr ${space?.dpr.toFixed(2) ?? '-'}\nLowest per chapter:\n` +
+        low.map((v, i) => `${names[i] ?? i}: ${v ?? '\u2013'}`).join('\n');
       n = 0; t0 = t; worst = 0;
     }
     requestAnimationFrame(tick);
