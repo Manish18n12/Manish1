@@ -77,6 +77,10 @@
       body .p-end .inner { padding-bottom: 70px; }
       body .endcredits { bottom: 34px; }
       @media (max-width: 760px) { body .p-end .inner { padding-bottom: 64px; } body .endcredits { bottom: calc(30px + env(safe-area-inset-bottom)); } }
+      body .avatar { display: block; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin-bottom: 18px; box-shadow: 0 0 0 1px rgba(79, 220, 255, 0.55), 0 0 0 5px rgba(158, 92, 255, 0.18), 0 0 34px rgba(158, 92, 255, 0.45); }
+      body .p-end .avatar { width: 84px; height: 84px; margin: 0 auto 16px; }
+      @media (max-width: 760px) { body .avatar { width: 64px; height: 64px; margin-bottom: 12px; } body .p-end .avatar { width: 60px; height: 60px; } }
+      @media (max-height: 820px) and (min-aspect-ratio: 9/10) { body .panel[data-i="1"] .avatar { width: 52px; height: 52px; margin-bottom: 8px; } body .panel[data-i="1"] .timeline li { padding: 4px 0; } }
       .endcredits small { opacity: 0.6; font-size: 0.85em; }
       @media (pointer: coarse) { .hint { display: none; } }
       @media (max-width: 760px), (max-aspect-ratio: 9/10) {

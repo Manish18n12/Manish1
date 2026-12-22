@@ -79,15 +79,15 @@ export const TIMELINE = [
 export const SKILL_GROUPS: { name: string; items: string[] }[] = [
   {
     name: 'AI',
-    items: ['LLMs', 'RAG', 'Hybrid search (BM25 + embeddings)', 'Sentence Transformers', 'AI agents', 'Tool calling', 'MCP',
-      'Prompt engineering', 'Gemini API', 'OpenAI API', 'Claude Code', 'n8n'],
+    items: ['LLMs', 'RAG', 'AI agents', 'Agentic workflows', 'Tool calling', 'MCP', 'LangChain', 'Ollama', 'LLM evaluation',
+      'Hybrid search (BM25 + embeddings)', 'ChromaDB', 'Prompt engineering', 'Gemini API', 'OpenAI API', 'Claude Code'],
   },
   { name: 'Languages', items: ['Python', 'JavaScript', 'TypeScript', 'Java', 'SQL', 'HTML', 'CSS'] },
   { name: 'Backend', items: ['Node.js', 'Express', 'FastAPI', 'Django REST Framework', 'REST APIs', 'Authentication'] },
   { name: 'Frontend', items: ['React', 'Next.js', 'React Native', 'Expo', 'Vite', 'Tailwind CSS', 'PWA'] },
   {
     name: 'Data',
-    items: ['Firebase', 'Firestore', 'PostgreSQL', 'pgvector', 'MySQL', 'MongoDB', 'ChromaDB'],
+    items: ['PostgreSQL', 'MySQL', 'MongoDB', 'SQLite', 'Cloud Firestore', 'Firebase', 'Vector databases'],
   },
   {
     name: 'Cloud',
@@ -99,7 +99,7 @@ export const PROJECTS = [
   {
     title: 'SR Stores',
     world: 'A world still forming',
-    line: 'Live stock, billing and credit platform for a family grocery store, built solo: a bilingual ordering app, Firestore security rules and 1,000+ automated tests.',
+    line: 'Retail platform for a family grocery store, built solo: Android admin app, bilingual ordering site, role-based security and 1,000+ automated tests.',
     stack: ['React Native', 'Expo', 'TypeScript', 'React', 'Vite', 'Firebase'],
     link: 'https://sr-stores-150a5.web.app',
     label: 'View live',
@@ -107,9 +107,16 @@ export const PROJECTS = [
   {
     title: 'Resume Matcher',
     world: 'An ocean world',
-    line: 'Ranks candidates for a job by blending BM25 keyword scores with semantic search, so paraphrased skills that keyword filters miss still count.',
-    stack: ['Python', 'BM25', 'Sentence Transformers', 'ChromaDB'],
+    line: 'RAG pipeline that ranks resumes for a job: BM25 plus MiniLM embeddings in ChromaDB, fused with RRF, evaluated with Hit@k and MRR, served by FastAPI.',
+    stack: ['Python', 'FastAPI', 'ChromaDB', 'Gemini API'],
     link: 'https://github.com/Manish18n12/rag-resume-job-matcher',
+  },
+  {
+    title: 'ForgeAI',
+    world: 'A forge world',
+    line: 'An agent that builds AI agents: it writes 20+ test cases from your documents, scores answers with an LLM judge and fixes the agent in up to 3 rounds.',
+    stack: ['Python', 'Ollama', 'Streamlit', 'pytest'],
+    link: 'https://github.com/Manish18n12/forgeAI',
   },
   {
     title: 'AI Biomechanics',
@@ -124,13 +131,6 @@ export const PROJECTS = [
     line: 'An event-ticketing API that reserves seats inside a database transaction, so a seat can never be sold twice.',
     stack: ['Django REST Framework', 'SQLite'],
     link: 'https://github.com/Manish18n12/EventHub',
-  },
-  {
-    title: 'AI Command Line',
-    world: 'An ice world',
-    line: 'Type what you want in plain English and get the system command for it.',
-    stack: ['Python', 'Generative AI APIs'],
-    link: 'https://github.com/Manish18n12',
   },
 ];
 

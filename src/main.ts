@@ -31,7 +31,7 @@ panels.push(`
       <div class="hero-top">
         <p class="kicker r" style="--d:0"><span>${PROFILE.location}</span><i></i><span class="world">Open Jan – Jun 2027</span></p>
         <h1 class="film"><span class="r" style="--d:1">${PROFILE.first}</span> <span class="r" style="--d:2">${PROFILE.last}</span></h1>
-        <p class="hero-role r" style="--d:2">AI Engineer · Full-Stack Developer</p>
+        <p class="hero-role r" style="--d:2">AI Engineer · AI Full-Stack Developer</p>
         <p class="tagline r" style="--d:3">I ship real software. AI is my focus.</p>
       </div>
       <div class="rift-gap" aria-hidden="true"></div>
@@ -54,6 +54,7 @@ panels.push(`
 panels.push(`
   <section class="panel" data-i="1" aria-label="${CHAPTERS_TEXT[1].title}">
     <div class="inner">
+      <img class="avatar r" style="--d:0" src="/avatar.webp" width="96" height="96" alt="Portrait of N Manish Dharshan" />
       ${head(1)}
       <ol class="timeline">
         ${TIMELINE.map((t, k) => `<li class="r" style="--d:${6 + k * 0.7}"><span class="when">${t.when}</span><span class="what">${esc(t.what)}<small>${esc(t.where)}</small></span></li>`).join('')}
@@ -114,6 +115,7 @@ panels.push(`
 panels.push(`
   <section class="panel p-end" data-i="5" aria-label="Contact">
     <div class="inner">
+      <img class="avatar r" style="--d:0" src="/avatar.webp" width="84" height="84" alt="" />
       ${head(5)}
       <p class="status r" style="--d:6"><i></i>${PROFILE.status} <span class="dim">· AI engineering and full-stack roles</span></p>
       ${PROFILE.email ? `<a class="mail r" style="--d:7" href="mailto:${PROFILE.email}">${PROFILE.email}</a>` : ''}
