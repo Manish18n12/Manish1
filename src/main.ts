@@ -29,7 +29,7 @@ panels.push(`
   <section class="panel p-hero" data-i="0" aria-label="Prologue">
     <div class="inner">
       <div class="hero-top">
-        <p class="kicker r" style="--d:0"><span>${PROFILE.location}</span><i></i><span class="world">Open Jan – Jun 2027</span></p>
+        <p class="kicker r" style="--d:0"><span>${PROFILE.location}</span><i></i><span class="world">SRM · Class of 2027</span></p>
         <h1 class="film"><span class="r" style="--d:1">${PROFILE.first}</span> <span class="r" style="--d:2">${PROFILE.last}</span></h1>
         <p class="hero-role r" style="--d:2">AI Engineer · AI Full-Stack Developer</p>
         <p class="tagline r" style="--d:3">I ship real software. AI is my focus.</p>
@@ -157,7 +157,7 @@ initHaptics();
 const snd = $('.snd');
 snd?.addEventListener('click', () => {
   const on = toggleSound();
-  snd.innerHTML = `Sound<span class="xs">&nbsp;${on ? 'on' : 'off'}</span>`;
+  snd.innerHTML = `<span class="lg">Sound${on ? ' on' : ' off'}</span><span class="sm" aria-hidden="true">${on ? '♪' : '♪̸'}</span>`;
   snd.setAttribute('aria-pressed', String(on));
 });
 if (!coarse && !reduced) startTrail($('#trail') as HTMLCanvasElement);
@@ -409,6 +409,7 @@ function frame(now: number) {
   const idx = Math.round(entry ? progress : target);
   if (idx !== active) {
     document.body.classList.toggle('at0', idx === 0);
+    document.body.classList.toggle('atEnd', idx === CHAPTERS - 1);
     if (active !== -1 && interacted) haptic('chapter');
     active = idx;
     counter.textContent = ROMAN[idx] === 'P' ? 'Prologue' : ROMAN[idx] === 'E' ? 'Epilogue' : `Chapter ${ROMAN[idx]}`;
@@ -420,7 +421,7 @@ function frame(now: number) {
 
   space?.update(dt, progress, vel, intro);
 
-  const lb = Math.min(1, Math.max((space?.warp ?? 0) * 1.4, space?.tunnel ?? 0, intro * 1.2));
+  const lb = Math.min(1, Math.max(progress < 1 ? 0 : (space?.warp ?? 0) * 1.4, intro * 1.2));
   const lt = `scaleY(${lb.toFixed(3)})`;
   if (lt !== lastLb) { lastLb = lt; lbTop.style.transform = lt; lbBot.style.transform = lt; }
 

@@ -7,7 +7,7 @@ export const PROFILE = {
   role: 'AI engineer & full-stack developer',
   location: 'Chennai, India',
   // Set VITE_CONTACT_EMAIL in Vercel → Settings → Environment Variables to show the email link.
-  email: (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) ?? '',
+  email: (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) || 'manish18n12@gmail.com',
   github: 'https://github.com/Manish18n12',
   linkedin: 'https://www.linkedin.com/in/n-manish-dharshan-20b3b3293/',
   calendly: 'https://calendly.com/manish18n12/30min',

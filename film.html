@@ -81,6 +81,12 @@
       body .p-end .avatar { width: 84px; height: 84px; margin: 0 auto 16px; }
       @media (max-width: 760px) { body .avatar { width: 64px; height: 64px; margin-bottom: 12px; } body .p-end .avatar { width: 60px; height: 60px; } }
       @media (max-height: 820px) and (min-aspect-ratio: 9/10) { body .panel[data-i="1"] .avatar { width: 52px; height: 52px; margin-bottom: 8px; } body .panel[data-i="1"] .timeline li { padding: 4px 0; } }
+      html:root { --ink: #f1ecff; --ink-2: rgba(241, 236, 255, 0.8); --ink-3: rgba(241, 236, 255, 0.52); }
+      body .title, body .film { text-shadow: 0 0 28px rgba(158, 92, 255, 0.35), 0 0 3px rgba(1, 1, 4, 0.9); }
+      body .rail { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+      body .p-end .mail { color: var(--cyan); }
+      body.atEnd .hud.bottom { opacity: 0; }
+      .hud-link.snd .sm { display: none; font-size: 15px; letter-spacing: 0; }
       .endcredits small { opacity: 0.6; font-size: 0.85em; }
       @media (pointer: coarse) { .hint { display: none; } }
       @media (max-width: 760px), (max-aspect-ratio: 9/10) {
@@ -126,6 +132,9 @@
       @media (max-width: 760px) {
         .hud-right { gap: 12px; }
         .xs { display: none; }
+        .hud-link.snd .lg { display: none; }
+        .hud-link.snd .sm { display: inline; }
+        body .p-hero { padding-top: 72px !important; }
         .hud.top .brand, .hud.top .hud-link { letter-spacing: 0.2em; font-size: 10px; }
         .hud.top .brand .nm { display: none; }
       }
@@ -143,9 +152,9 @@
     <canvas id="trail" aria-hidden="true"></canvas>
 
     <header class="hud top">
-      <a class="brand" href="/" aria-label="Home"><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M14 5H2M5 1 1 5l4 4" fill="none" stroke="currentColor" stroke-width="1"/></svg>Choose<span class="xs">&nbsp;view</span><span class="nm">&nbsp;· N. Manish Dharshan</span></a>
+      <a class="brand" href="/" aria-label="Home"><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M14 5H2M5 1 1 5l4 4" fill="none" stroke="currentColor" stroke-width="1"/></svg><span class="xs">Choose view</span><span class="nm">&nbsp;· N. Manish Dharshan</span></a>
       <span class="hud-mid"><i></i>AI engineer · Open Jan – Jun 2027</span>
-      <span class="hud-right"><button class="hud-link snd" type="button" aria-pressed="false">Sound<span class="xs">&nbsp;off</span></button><a class="hud-link" href="/quick">Quick<span class="xs">&nbsp;view</span></a><a class="hud-link resume pill" href="/Manish_Dharshan_Resume.pdf" download="Manish_Dharshan_Resume.pdf">Résumé</a></span>
+      <span class="hud-right"><button class="hud-link snd" type="button" aria-pressed="false" aria-label="Sound"><span class="lg">Sound off</span><span class="sm" aria-hidden="true">♪̸</span></button><a class="hud-link" href="/quick">Quick view</a><a class="hud-link resume pill" href="/Manish_Dharshan_Resume.pdf" download="Manish_Dharshan_Resume.pdf">Résumé</a></span>
     </header>
 
     <nav id="rail" class="hud" aria-label="Chapters"></nav>

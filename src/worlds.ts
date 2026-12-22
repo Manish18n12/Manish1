@@ -862,8 +862,8 @@ const ringFrag = /* glsl */ `
 
 export function planetarySystem(q: Q): SystemObj {
   const group = new THREE.Group();
-  const star = sun('#fff1d6', 2.6, 1.8);
-  const sGlow = glow('#ffe2b0', 26, 0.8);
+  const star = sun('#f3eeff', 2.6, 1.8);
+  const sGlow = glow('#d6c8ff', 26, 0.5);
   group.add(star, sGlow);
 
   const defs = [
@@ -881,7 +881,7 @@ export function planetarySystem(q: Q): SystemObj {
       const rm = new THREE.ShaderMaterial({
         vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
         fragmentShader: ringFrag,
-        uniforms: { uColor: { value: C('#e8d2b0') } },
+        uniforms: { uColor: { value: C('#b9a8ee') } },
         transparent: true, depthWrite: false, side: THREE.DoubleSide,
       });
       const ring = new THREE.Mesh(new THREE.PlaneGeometry(d.r * 5, d.r * 5), rm);

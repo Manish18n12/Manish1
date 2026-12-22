@@ -313,7 +313,7 @@ const warpVert = /* glsl */ `
 `;
 const warpFrag = /* glsl */ `
   varying float vA;
-  void main() { gl_FragColor = vec4(mix(vec3(0.6, 0.75, 1.0), vec3(1.0, 0.95, 0.9), vA) * vA, 1.0); }
+  void main() { gl_FragColor = vec4(mix(vec3(0.62, 0.4, 1.0), vec3(0.55, 0.92, 1.0), vA) * vA, 1.0); }
 `;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
