@@ -34,46 +34,46 @@ export const CHAPTERS_TEXT: Chapter[] = [
   {
     numeral: 'I',
     short: 'Who I am',
-    title: 'Who I am',
+    title: 'Where it began',
     world: 'Floating islands',
-    line: 'Final-year B.Tech in AI at SRM, Chennai. I build products end to end, with a focus on AI.',
+    line: 'In 2023 I landed on the first island: a B.Tech in AI at SRM, Chennai. Since then I have been building bridges between them, one product at a time, with AI at the centre.',
   },
   {
     numeral: 'II',
     short: 'The craft',
     title: 'The craft',
     world: 'Six circles of skill',
-    line: 'Pick a circle to see what I work with.',
+    line: 'Every world runs on its own magic. These circles are mine, learned one at a time, from Python and SQL to RAG and AI agents. Pick one to read it.',
   },
   {
     numeral: 'III',
     short: 'Experience',
-    title: 'Experience',
+    title: 'Through the gates',
     world: 'Two ancient gates',
-    line: 'Two internships, two gates I walked through. Each one taught me how real teams build and ship.',
+    line: 'Then came the gates: two internships where my code met real teams, real users and real deadlines. I went in learning and came out shipping to production.',
   },
   {
     numeral: 'IV',
     short: 'Worlds I built',
     title: 'Worlds I built',
     world: 'A young planetary system',
-    line: 'Every planet here is something I built. Pick one and the camera flies to it.',
+    line: 'Past the gates, I began making worlds of my own. Each planet is a product I built, from a live store to an AI that tests itself. Pick one and fly to it.',
   },
   {
     numeral: 'Epilogue',
     short: 'Contact',
     title: 'Build with me',
     world: 'The event horizon',
-    line: 'Some ideas pull you in completely. Mine is AI. If yours is too, let\'s talk.',
+    line: 'Every journey ends at the edge of something bigger. For me, that is AI. The next chapter is still unwritten. If you are building something bold, let\'s write it together.',
   },
 ];
 
 export const TIMELINE = [
   { when: '2023', what: 'Began B.Tech in Artificial Intelligence', where: 'SRM Institute of Science and Technology' },
   { when: 'Sep 2025', what: 'First production code, as an intern', where: 'Amdox' },
-  { when: 'Oct 2025', what: 'OCI 2025 AI Foundations Associate', where: 'Oracle' },
-  { when: 'Award', what: '1st place, internal AI hackathon', where: 'CINTEL Next Gen AI, SRM' },
-  { when: '2027', what: 'Graduating · CGPA 7.95 / 10', where: 'SRM IST, Kattankulathur' },
+  { when: 'Oct 2025', what: 'Earned my first badge: OCI 2025 AI Foundations Associate', where: 'Oracle' },
+  { when: 'Award', what: 'Won 1st place at an internal AI hackathon', where: 'CINTEL Next Gen AI, SRM' },
+  { when: '2027', what: 'Graduating with a CGPA of 7.95 / 10, ready for the next world', where: 'SRM IST, Kattankulathur' },
 ];
 
 export const SKILL_GROUPS: { name: string; items: string[] }[] = [

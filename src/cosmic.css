@@ -490,3 +490,15 @@ html body.atEnd .hud-mid, html body.moving .hud-mid { opacity: 0; transition: op
 html body .hud-mid { transition: opacity .4s; }
 html body:not(.at0) .hud.top .brand .nm { color: var(--ink-3); }
 html body.at0 .hud.top .brand .nm { display: none; }
+
+/* =====================================================================
+   15. STORY TEXT — narration tinted by each world's light
+   ===================================================================== */
+html body .panel .line { color: color-mix(in srgb, var(--accent) 18%, #ece8ff); max-width: 34em; }
+html body .p-hero .tagline { color: color-mix(in srgb, #a77bff 16%, #ece8ff); font-style: normal; max-width: 30em; margin-inline: auto; }
+html body .timeline .what { color: #f1ecff; }
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  html body .p-hero .tagline { display: block !important; font-size: 15px; line-height: 1.5; margin-top: 12px; padding: 0 8px; }
+  html body .panel[data-i="3"] .line { display: block !important; }
+  html body .panel .line { font-size: 15px; line-height: 1.55; }
+}

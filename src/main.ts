@@ -35,7 +35,7 @@ panels.push(`
         <h1 class="film"><span class="r" style="--d:1">${PROFILE.first}</span> <span class="r" style="--d:2">${PROFILE.last}</span></h1>
         <p class="hero-role r" style="--d:2">AI Engineer · AI Full-Stack Developer</p>
         <p class="status top r" style="--d:3"><i></i>${PROFILE.status}</p>
-        <p class="tagline r" style="--d:3">I ship real software. AI is my focus.</p>
+        <p class="tagline r" style="--d:3">Every journey starts with a crack in the dark. Step through, and I&rsquo;ll show you mine.</p>
       </div>
       <div class="rift-gap" aria-hidden="true"></div>
       <div class="hero-bot">
