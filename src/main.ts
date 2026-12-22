@@ -117,7 +117,6 @@ panels.push(`
 panels.push(`
   <section class="panel p-end" data-i="5" aria-label="Contact">
     <div class="inner">
-      <img class="avatar r" style="--d:0" src="/avatar.webp" width="84" height="84" alt="" />
       ${head(5)}
       <p class="status r" style="--d:6"><i></i>${PROFILE.status} <span class="dim">· AI engineering and full-stack roles</span></p>
       ${PROFILE.email ? `<a class="mail r" style="--d:7" href="mailto:${PROFILE.email}">${PROFILE.email}</a>` : ''}
