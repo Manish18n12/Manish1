@@ -1,7 +1,9 @@
 import './style.css';
-import { PROFILE, CHAPTERS_TEXT, TIMELINE, SKILL_GROUPS, PROJECTS, EXPERIENCE, AWARDS } from './content';
+import { PROFILE, CHAPTERS_TEXT, TIMELINE, SKILL_GROUPS, PROJECTS, EXPERIENCE } from './content';
 import { Space, CHAPTERS } from './space';
 import { initHaptics, haptic } from './haptics';
+import { toggleSound, whoosh } from './sound';
+import { startTrail } from './trail';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s)) as T[];
@@ -11,10 +13,6 @@ const words = (s: string, start = 0) =>
 
 const arrow = '<svg viewBox="0 0 24 8" aria-hidden="true"><path d="M0 4h22M18 1l4 3-4 3" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
 const ext = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
-
-/* ------------------------------------------------------------------ */
-/*  Chapters                                                           */
-/* ------------------------------------------------------------------ */
 
 const head = (i: number) => {
   const c = CHAPTERS_TEXT[i];
@@ -30,15 +28,26 @@ const panels: string[] = [];
 panels.push(`
   <section class="panel p-hero" data-i="0" aria-label="Prologue">
     <div class="inner">
-      <p class="kicker r" style="--d:0"><span>${PROFILE.location}</span><i></i><span class="world">A film in eight chapters</span></p>
-      <h1 class="film"><span class="r" style="--d:1">${PROFILE.first}</span><span class="r" style="--d:2">${PROFILE.last}</span></h1>
-      <p class="role r" style="--d:3">AI engineer <i></i> Full-stack developer</p>
-      <p class="line">${words(CHAPTERS_TEXT[0].line, 4)}</p>
-      <div class="actions r" style="--d:9">
-        <button class="cta" data-go="1" type="button">Begin the journey ${arrow}</button>
-        <a class="cta ghost resume" href="${PROFILE.resume}" download="Manish_Dharshan_Resume.pdf">Résumé</a>
+      <div class="hero-top">
+        <p class="kicker r" style="--d:0"><span>${PROFILE.location}</span><i></i><span class="world">Open Jan – Jun 2027</span></p>
+        <h1 class="film"><span class="r" style="--d:1">${PROFILE.first}</span> <span class="r" style="--d:2">${PROFILE.last}</span></h1>
+        <p class="hero-role r" style="--d:2">AI Engineer · Full-Stack Developer</p>
+        <p class="tagline r" style="--d:3">I ship real software. AI is my focus.</p>
       </div>
-      <p class="status r" style="--d:10"><i></i>${PROFILE.status}</p>
+      <div class="rift-gap" aria-hidden="true"></div>
+      <div class="hero-bot">
+        <p class="skills r" style="--d:5"><span>RAG &amp; LLM apps</span><i></i><span>Python · Django REST</span><i></i><span>React · Node.js</span><i></i><span>Cloud · DevOps</span></p>
+        <div class="pills r" style="--d:6">
+          <a class="featured" href="https://sr-stores-150a5.web.app" target="_blank" rel="noopener"><em>Live</em>SR Stores · grocery platform, built solo, 1,000+ tests ${ext}</a>
+          <a class="featured" href="https://github.com/Manish18n12/rag-resume-job-matcher" target="_blank" rel="noopener"><em>AI</em>Resume Matcher · hybrid BM25 + embeddings RAG ${ext}</a>
+        </div>
+        <div class="actions r" style="--d:7">
+          <button class="cta" data-go="1" type="button">Begin the journey ${arrow}</button>
+          <a class="cta ghost resume" href="${PROFILE.resume}" download="Manish_Dharshan_Resume.pdf">Résumé</a>
+        </div>
+        <p class="status r" style="--d:8"><i></i>${PROFILE.status}</p>
+        <p class="hint r" style="--d:10">Drag the rift to pull it open</p>
+      </div>
     </div>
   </section>`);
 
@@ -65,13 +74,13 @@ panels.push(`
 
 panels.push(`
   <section class="panel" data-i="3" aria-label="${CHAPTERS_TEXT[3].title}">
-    <div class="inner wide">
+    <div class="inner">
       ${head(3)}
       <div class="rail-wrap r" style="--d:6">
         <div class="rail" data-rail="exp">
           ${EXPERIENCE.map((e, k) => `
           <article class="dossier">
-            <p class="tag">${k === 0 ? 'The larger star' : 'The companion'} <i></i> ${esc(e.when)}</p>
+            <p class="tag">${k === 0 ? 'The violet gate' : 'The cyan gate'} <i></i> ${esc(e.when)}</p>
             <h3>${esc(e.org)}</h3>
             <p class="sub">${esc(e.role)}</p>
             <ul>${e.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
@@ -103,27 +112,9 @@ panels.push(`
   </section>`);
 
 panels.push(`
-  <section class="panel" data-i="5" aria-label="${CHAPTERS_TEXT[5].title}">
-    <div class="inner wide">
+  <section class="panel p-end" data-i="5" aria-label="Contact">
+    <div class="inner">
       ${head(5)}
-      <ol class="credits">
-        ${AWARDS.map((a, k) => `<li class="r" style="--d:${6 + k * 0.6}"><span class="t">${esc(a.title)}</span><span class="b">${esc(a.by)}</span></li>`).join('')}
-      </ol>
-    </div>
-  </section>`);
-
-panels.push(`
-  <section class="panel p-horizon" data-i="6" aria-label="${CHAPTERS_TEXT[6].title}">
-    <div class="inner">
-      ${head(6)}
-      <p class="cross r" style="--d:8"><span class="drop"></span>Keep scrolling to cross the horizon</p>
-    </div>
-  </section>`);
-
-panels.push(`
-  <section class="panel p-end" data-i="7" aria-label="${CHAPTERS_TEXT[7].title}">
-    <div class="inner">
-      ${head(7)}
       <p class="status r" style="--d:6"><i></i>${PROFILE.status} <span class="dim">· AI engineering and full-stack roles</span></p>
       ${PROFILE.email ? `<a class="mail r" style="--d:7" href="mailto:${PROFILE.email}">${PROFILE.email}</a>` : ''}
       <div class="actions r" style="--d:8">
@@ -135,16 +126,12 @@ panels.push(`
         <a href="${PROFILE.github}" target="_blank" rel="noopener">GitHub ${ext}</a>
       </p>
     </div>
-    <p class="endcredits r" style="--d:11">Written, directed and built by ${PROFILE.name} · Chennai, 2026</p>
+    <p class="endcredits r" style="--d:11">Written, directed and built by ${PROFILE.name} · Chennai, 2026<br /><small>Planet maps: Solar System Scope (CC BY 4.0)</small></p>
   </section>`);
 
 $('#stage').innerHTML = panels.join('');
 $('#scroller').innerHTML = Array.from({ length: CHAPTERS }, (_, i) => `<div class="snap" id="c${i}"></div>`).join('');
 $('#rail').innerHTML = CHAPTERS_TEXT.map((c, i) => `<button type="button" data-go="${i}" aria-label="${c.short}"><em>${c.short}</em><span></span></button>`).join('');
-
-/* ------------------------------------------------------------------ */
-/*  Engine                                                             */
-/* ------------------------------------------------------------------ */
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -165,11 +152,14 @@ try {
 }
 
 initHaptics();
+const snd = $('.snd');
+snd?.addEventListener('click', () => {
+  const on = toggleSound();
+  snd.innerHTML = `Sound<span class="xs">&nbsp;${on ? 'on' : 'off'}</span>`;
+  snd.setAttribute('aria-pressed', String(on));
+});
+if (!coarse && !reduced) startTrail($('#trail') as HTMLCanvasElement);
 if (space) space.onTear = () => haptic('soft');
-
-/* ------------------------------------------------------------------ */
-/*  Scroll → story position                                            */
-/* ------------------------------------------------------------------ */
 
 let sectionH = $('#c0').getBoundingClientRect().height || window.innerHeight;
 let target = 0;
@@ -178,7 +168,32 @@ let active = -1;
 let interacted = false;
 
 const readScroll = () => { target = Math.min(Math.max(window.scrollY / sectionH, 0), CHAPTERS - 1); };
-window.addEventListener('scroll', readScroll, { passive: true });
+let settleTimer = 0;
+let pointerDown = false;
+let entry: { t0: number; dur: number } | null = null;
+document.addEventListener('pointerdown', () => { pointerDown = true; }, { passive: true });
+window.addEventListener('pointerup', () => { pointerDown = false; });
+window.addEventListener('pointercancel', () => { pointerDown = false; });
+window.addEventListener('touchend', () => { pointerDown = false; }, { passive: true });
+const settle = () => {
+  if (pointerDown || entry) return;
+  const n = Math.round(target);
+  if (Math.abs(target - n) > 0.01) goTo(n);
+};
+const hasScrollEnd = 'onscrollend' in window;
+const startEntry = () => {
+  if (entry || reduced || !started) return false;
+  entry = { t0: performance.now(), dur: coarse ? 2800 : 3200 };
+  whoosh();
+  return true;
+};
+window.addEventListener('scroll', () => {
+  readScroll();
+  if (!entry && progress < 0.02 && target > 0.02 && target < 0.98) startEntry();
+  clearTimeout(settleTimer);
+  if (!hasScrollEnd) settleTimer = window.setTimeout(settle, coarse ? 450 : 260);
+}, { passive: true });
+if (hasScrollEnd) window.addEventListener('scrollend', () => { clearTimeout(settleTimer); settleTimer = window.setTimeout(settle, 60); });
 readScroll();
 progress = target;
 
@@ -186,7 +201,12 @@ const goTo = (i: number) => window.scrollTo({ top: i * sectionH, behavior: reduc
 
 document.addEventListener('click', (e) => {
   const go = (e.target as HTMLElement).closest('[data-go]') as HTMLElement | null;
-  if (go) { e.preventDefault(); goTo(Number(go.dataset.go)); }
+  if (go) {
+    e.preventDefault();
+    const n = Number(go.dataset.go);
+    if (n === 1 && progress < 0.05 && startEntry()) return;
+    goTo(n);
+  }
 });
 
 window.addEventListener('keydown', (e) => {
@@ -194,10 +214,6 @@ window.addEventListener('keydown', (e) => {
   if (['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) { e.preventDefault(); goTo(Math.min(cur + 1, CHAPTERS - 1)); }
   if (['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); goTo(Math.max(cur - 1, 0)); }
 });
-
-/* ------------------------------------------------------------------ */
-/*  Buttons: ripples + haptics (only buttons and links ripple)         */
-/* ------------------------------------------------------------------ */
 
 document.addEventListener('pointerdown', (e) => {
   interacted = true;
@@ -219,6 +235,37 @@ $$('.resume').forEach((a) => {
   });
 });
 
+let drag: { x: number; y: number; lx: number; ly: number; t: number; id: number; mode: '' | 'orbit' | 'pull' } | null = null;
+const tearable = (el: Element | null) => !el?.closest('a,button,.rail,.tabs,.stars,input,#rail,.hud,.featured');
+document.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch' || e.button !== 0 || !tearable(e.target as Element)) return;
+  drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), id: e.pointerId, mode: '' };
+  document.body.classList.add('dragging');
+  e.preventDefault();
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dist = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+  if (!drag.mode && dist > 14) {
+    drag.mode = progress < 0.3 ? 'pull' : 'orbit';
+    document.body.classList.add(drag.mode === 'pull' ? 'pulling' : 'orbiting');
+  }
+  if (drag.mode === 'pull') space?.setPull(Math.hypot(e.clientX - drag.x, (e.clientY - drag.y) * 1.6) / (window.innerHeight * 0.45));
+  if (drag.mode === 'orbit') space?.orbitBy(e.clientX - drag.lx, e.clientY - drag.ly);
+  drag.lx = e.clientX;
+  drag.ly = e.clientY;
+}, { passive: true });
+const endDrag = () => {
+  if (!drag) return;
+  drag = null;
+  document.body.classList.remove('dragging', 'pulling', 'orbiting');
+  space?.setPull(0);
+  space?.releaseOrbit();
+};
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+window.addEventListener('blur', endDrag);
+
 let toastTimer = 0;
 function toast(msg: string) {
   const t = $('#toast');
@@ -228,24 +275,16 @@ function toast(msg: string) {
   toastTimer = window.setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Constellations                                                     */
-/* ------------------------------------------------------------------ */
-
 const stars = $('.stars');
 const showGroup = (i: number) => {
   stars.innerHTML = SKILL_GROUPS[i].items.map((s, k) => `<span style="--k:${k}">${esc(s)}</span>`).join('');
-  space?.setConstellation(i, SKILL_GROUPS[i].items.length);
+  space?.setSkillGroup(i);
 };
 showGroup(0);
 $$('.tab').forEach((b) => b.addEventListener('click', () => {
   $$('.tab').forEach((t) => { t.classList.toggle('on', t === b); t.setAttribute('aria-selected', String(t === b)); });
   showGroup(Number(b.dataset.tab));
 }));
-
-/* ------------------------------------------------------------------ */
-/*  Rails                                                              */
-/* ------------------------------------------------------------------ */
 
 $$('[data-rail]').forEach((rail) => {
   const wrap = rail.parentElement!;
@@ -263,6 +302,7 @@ $$('[data-rail]').forEach((rail) => {
     current = best;
     dotEls.forEach((d, i) => d.classList.toggle('on', i === best));
     if (rail.dataset.rail === 'planets') space?.setPlanet(best);
+    if (rail.dataset.rail === 'exp') space?.setGate(best);
   };
   let raf = 0;
   rail.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
@@ -274,10 +314,6 @@ $$('[data-rail]').forEach((rail) => {
   $('.prev', wrap).addEventListener('click', () => step(-1));
   $('.next', wrap).addEventListener('click', () => step(1));
 });
-
-/* ------------------------------------------------------------------ */
-/*  Pointer parallax (desktop)                                         */
-/* ------------------------------------------------------------------ */
 
 if (!coarse) {
   window.addEventListener('pointermove', (e) => {
@@ -294,11 +330,9 @@ window.addEventListener('resize', () => {
   lastW = window.innerWidth;
 });
 
-/* ------------------------------------------------------------------ */
-/*  Frame loop                                                         */
-/* ------------------------------------------------------------------ */
-
 const panelEls = $$<HTMLElement>('.panel');
+const in3d = !!space;
+if (space) { space.attachPanels($('#stage'), panelEls); document.body.classList.add('in3d'); }
 const railBtns = $$<HTMLElement>('#rail button');
 const counter = $('#counter');
 const counterName = $('#counter-name');
@@ -306,24 +340,41 @@ const bar = $('#bar');
 const lbTop = $('#lb-top');
 const lbBot = $('#lb-bot');
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
-const ROMAN = ['P', 'I', 'II', 'III', 'IV', 'V', 'VI', 'E'];
+const ROMAN = ['P', 'I', 'II', 'III', 'IV', 'E'];
 
 let intro = reduced ? 0 : 1;
 let started = false;
 let last = performance.now();
 let prev = progress;
 let vel = 0;
+let lastBar = '';
+let pv = 0;
+let lastLb = '';
 
 function frame(now: number) {
   const dt = Math.min((now - last) / 1000, 1 / 20);
   last = now;
-  if (started && intro > 0) intro = Math.max(0, intro - dt / 3.2);
+  if (started && intro > 0) intro = Math.max(0, intro - dt / 1.8);
 
-  // the camera operator: slower through the wormhole so the crossing plays out
-  const inHole = progress > 6.01 && progress < 6.99;
-  const k = inHole ? 1.25 : 4.4;
-  progress += (target - progress) * (1 - Math.exp(-k * dt));
-  if (Math.abs(target - progress) < 0.0004) progress = target;
+  if (entry) {
+    const u = Math.min((now - entry.t0) / entry.dur, 1);
+    progress = u;
+    pv = 0;
+    if (u >= 1) {
+      entry = null;
+      window.scrollTo({ top: sectionH, behavior: 'instant' as ScrollBehavior });
+      readScroll();
+      target = 1;
+    }
+  } else {
+    const inHole = progress > 6.01 && progress < 6.99;
+    const w = inHole ? 2.6 : coarse ? 4 : 5;
+    const acc = w * w * (target - progress) - 2 * w * pv;
+    pv += acc * dt;
+    progress += pv * dt;
+    if (Math.abs(target - progress) < 0.0004 && Math.abs(pv) < 0.002) { progress = target; pv = 0; }
+  }
+  if (space) space.entering = !!entry;
   const v = (progress - prev) / Math.max(dt, 1e-3);
   prev = progress;
   vel += (v - vel) * (1 - Math.exp(-10 * dt));
@@ -332,51 +383,60 @@ function frame(now: number) {
     const el = panelEls[i];
     const d = progress - i;
     const ad = Math.abs(d);
-    if (ad > 0.9 || (i === 0 && intro > 0.45)) {
+    if (ad > 0.9 || (i === 0 && intro > 0.85)) {
       if (el.dataset.vis !== '0') { el.dataset.vis = '0'; el.style.visibility = 'hidden'; el.classList.remove('on'); }
       continue;
     }
     if (el.dataset.vis !== '1') { el.dataset.vis = '1'; el.style.visibility = 'visible'; }
-    const o = 1 - sstep(0.06, 0.4, ad);
-    const s = d > 0 ? 1 + d * 0.35 : 1 + d * 0.06;
-    el.style.opacity = o.toFixed(3);
-    el.style.transform = `translate3d(0, ${(d > 0 ? -d * 30 : -d * 50).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
-    el.style.pointerEvents = ad < 0.25 ? 'auto' : 'none';
-    el.classList.toggle('on', ad < 0.3);
+    let ov = 1 - sstep(in3d ? 0.12 : 0.06, in3d ? 0.55 : 0.4, ad);
+    if (i === 0) ov = (1 - sstep(0.04, 0.22, ad)) * (1 - sstep(0.2, 0.85, intro));
+    if (i === 1 && d < 0) ov = sstep(0.8, 0.96, progress);
+    const o = ov.toFixed(3);
+    if (el.dataset.o !== o) { el.dataset.o = o; el.style.opacity = o; }
+    if (!in3d) {
+      const s = d > 0 ? 1 + d * 0.35 : 1 + d * 0.06;
+      const tf = `translate3d(0, ${(d > 0 ? -d * 30 : -d * 50).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+      if (el.dataset.tf !== tf) { el.dataset.tf = tf; el.style.transform = tf; }
+    }
+    const pe = ad < 0.25 ? 'auto' : 'none';
+    if (el.style.pointerEvents !== pe) el.style.pointerEvents = pe;
+    const on = ad < 0.15 && (i !== 0 || intro < 0.6);
+    if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
   }
 
-  const idx = Math.round(target);
+  const idx = Math.round(entry ? progress : target);
   if (idx !== active) {
+    document.body.classList.toggle('at0', idx === 0);
     if (active !== -1 && interacted) haptic('chapter');
     active = idx;
     counter.textContent = ROMAN[idx] === 'P' ? 'Prologue' : ROMAN[idx] === 'E' ? 'Epilogue' : `Chapter ${ROMAN[idx]}`;
     counterName.textContent = CHAPTERS_TEXT[idx].short;
     railBtns.forEach((b, i) => b.classList.toggle('on', i === idx));
   }
-  bar.style.transform = `scaleX(${(progress / (CHAPTERS - 1)).toFixed(4)})`;
+  const bt = `scaleX(${(progress / (CHAPTERS - 1)).toFixed(4)})`;
+  if (bt !== lastBar) { lastBar = bt; bar.style.transform = bt; }
 
   space?.update(dt, progress, vel, intro);
 
-  // cinema bars close in while travelling
   const lb = Math.min(1, Math.max((space?.warp ?? 0) * 1.4, space?.tunnel ?? 0, intro * 1.2));
-  lbTop.style.transform = `scaleY(${lb.toFixed(3)})`;
-  lbBot.style.transform = `scaleY(${lb.toFixed(3)})`;
+  const lt = `scaleY(${lb.toFixed(3)})`;
+  if (lt !== lastLb) { lastLb = lt; lbTop.style.transform = lt; lbBot.style.transform = lt; }
 
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-/* ------------------------------------------------------------------ */
-/*  Opening                                                            */
-/* ------------------------------------------------------------------ */
-
 const begin = () => {
   if (started) return;
   started = true;
+  space?.settle();
   document.body.classList.add('ready');
-  setTimeout(() => $('#loader')?.remove(), 2600);
+  setTimeout(() => $('#loader')?.remove(), 900);
 };
-Promise.race([
-  (document as Document & { fonts?: FontFaceSet }).fonts?.ready ?? Promise.resolve(),
-  new Promise((r) => setTimeout(r, 1200)),
-]).then(() => setTimeout(begin, 250));
+Promise.all([new Promise((r) => setTimeout(r, reduced ? 0 : 1700)), Promise.race([
+  Promise.all([
+    (document as Document & { fonts?: FontFaceSet }).fonts?.ready ?? Promise.resolve(),
+    space?.ready ?? Promise.resolve(),
+  ]),
+  new Promise((r) => setTimeout(r, 3200)),
+])]).then(() => setTimeout(begin, 200));

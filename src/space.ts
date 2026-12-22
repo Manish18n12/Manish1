@@ -1,17 +1,18 @@
 import * as THREE from 'three';
-import {
-  Q, WorldObj, spiralGalaxy, nebula, cluster, ClusterObj, binary, planetarySystem, SystemObj, pulsar, PulsarObj,
-  blackHole, sky, reseed, NOISE,
-} from './worlds';
-
-/* ================================================================== */
-/*  Stations: where each chapter happens                               */
-/* ================================================================== */
+import { Q, WorldObj, planetarySystem, SystemObj, blackHole, sky, reseed, NOISE } from './worlds';
+import { upgradePlanets } from './planet';
+import { build as buildIslands } from './worlds2/islands';
+import { build as buildWhale } from './worlds2/whale';
+import { build as buildRunes, RunesObj } from './worlds2/runes';
+import { build as buildGates, GatesObj } from './worlds2/gates';
+import { fissure, FissureObj } from './fissure';
+import { GalaxyDisk } from './photos';
+import { CSS3DRenderer, CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 
 interface Station {
   pos: THREE.Vector3;
-  cam: THREE.Vector3; // camera offset from pos
-  frame: [number, number, number, number]; // subject offset: landscape x,y / portrait x,y
+  cam: THREE.Vector3;
+  frame: [number, number, number, number];
   nebA: string;
   nebB: string;
 }
@@ -21,21 +22,16 @@ const S = (p: [number, number, number], c: [number, number, number], frame: [num
 });
 
 const STATIONS: Station[] = [
-  S([0, 0, 0], [0, 26, 112], [0, 0.02, 0, 0.1], '#1b1440', '#0a2040'),            // home galaxy
-  S([60, -12, -150], [0, 0, 52], [-0.2, 0, 0, 0.2], '#0c3340', '#3a0f2c'),         // nebula
-  S([-50, 18, -300], [0, 2, 34], [-0.2, 0, 0, 0.2], '#2a1c08', '#160a24'),         // cluster
-  S([44, 6, -450], [0, 7, 30], [-0.22, 0, 0, 0.22], '#2a1006', '#0a1430'),         // binary
-  S([-40, -10, -600], [0, 30, 56], [-0.22, -0.02, 0, 0.24], '#0a1a30', '#1a1020'), // planets
-  S([40, 12, -750], [0, 3, 40], [-0.2, 0, 0, 0.2], '#2a0a10', '#0a1440'),          // pulsar
-  S([0, 0, -900], [0, 6, 76], [0, 0.26, 0, 0.26], '#1a0804', '#06060f'),         // black hole
-  S([0, 0, -3000], [0, 18, 78], [0, 0.12, 0, 0.2], '#0a1a3a', '#20103a'),          // the other side
+  S([0, 0, 0], [0, 0, 60], [0, 0, 0, 0], '#14082c', '#04202a'),
+  S([60, -12, -150], [0, 16, 62], [-0.2, 0, 0, 0.22], '#1a0e3a', '#062a34'),
+  S([-50, 18, -300], [0, 10, 74], [-0.2, 0, 0, 0.22], '#12082a', '#0a1e3a'),
+  S([44, 6, -450], [0, 6, 86], [-0.27, 0, 0, 0.24], '#0e0a24', '#20103a'),
+  S([-40, -10, -600], [0, 30, 56], [-0.22, -0.02, 0, 0.24], '#0a1a30', '#1a1020'),
+  S([0, 0, -760], [0, 6, 76], [0, 0.26, 0, 0.26], '#1a0804', '#06060f'),
 ];
 export const CHAPTERS = STATIONS.length;
 const BH_R = 6;
-
-/* ================================================================== */
-/*  Shaders                                                            */
-/* ================================================================== */
+const PLANET_R = [1.3, 1.1, 2.6, 1.0, 1.2];
 
 const fsVert = /* glsl */ `
   varying vec2 vUv;
@@ -53,7 +49,6 @@ const nebulaGenFrag = /* glsl */ `
     vec3 w = vec3(fbm(p + 1.7), fbm(p + 9.2), fbm(p + 4.4));
     float a = smoothstep(0.0, 0.65, fbm(p * 1.2 + w * 1.5));
     float b = smoothstep(0.05, 0.7, fbm(p * 2.0 - w * 1.2 + 3.0));
-    // the band of our own galaxy across the sky, with dark rifts
     float bl = dot(dir, normalize(vec3(0.35, 1.0, 0.15)));
     float band = exp(-bl * bl * 16.0) * (0.55 + fbm(dir * 6.0) * 0.9);
     float rift = smoothstep(0.05, 0.4, fbm(dir * 4.0 + 20.0)) * exp(-bl * bl * 60.0);
@@ -118,13 +113,18 @@ const compositeFrag = /* glsl */ `
   uniform float uWarp;
   uniform float uFlash;
   uniform vec4 uRip[4];
-  uniform vec3 uBH;      // black hole centre (uv) and apparent radius (uv height units)
+  uniform vec3 uBH;
   uniform float uLens;
   uniform float uTear;
   uniform float uTearAng;
   uniform float uTearSeed;
+  uniform vec2 uTearC;
+  uniform float uTearLen;
   uniform float uTunnel;
   uniform float uBloom;
+  uniform float uRays;
+  uniform vec2 uRayC;
+  uniform float uReveal;
   varying vec2 vUv;
 
   float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -140,8 +140,7 @@ const compositeFrag = /* glsl */ `
     vec2 suv = uv;
     float shadow = 0.0;
 
-    /* --- gravitational lensing around the black hole --- */
-    if (uLens > 0.001) {
+        if (uLens > 0.001) {
       vec2 v = (uv - uBH.xy) * asp;
       float d = length(v) + 1e-5;
       float E = uBH.z * 2.4;
@@ -151,26 +150,37 @@ const compositeFrag = /* glsl */ `
       shadow = smoothstep(uBH.z * 1.05, uBH.z * 0.95, d) * uLens;
     }
 
-    /* --- the tear: space ripping open along a line while you travel --- */
-    float seam = 0.0;
+        float seam = 0.0;
+    float rift = 0.0;
+    float open = 0.0;
+    float outside = 1.0;
+    float rimD = 1.0;
+    float along = 0.0;
+    float sd = 0.0;
+    float flick = 1.0;
+    vec2 tp = vec2(0.0);
     vec2 n = vec2(cos(uTearAng), sin(uTearAng));
     vec2 tdir = vec2(-n.y, n.x);
     if (uTear > 0.01) {
-      vec2 p = (uv - 0.5) * asp;
-      float along = dot(p, tdir);
-      float jag = (vn(vec2(along * 9.0 + uTearSeed, uTime * 2.0)) - 0.5) * 0.05
-                + (vn(vec2(along * 31.0 - uTearSeed, uTime * 5.0)) - 0.5) * 0.018;
-      float s = dot(p, n) + jag * uTear;
-      float w = 0.045 * uTear * (0.6 + 0.4 * vn(vec2(along * 3.0 + uTearSeed * 2.0, 1.0)));
-      float side = sign(s);
-      float outside = max(abs(s) - w, 0.0);
-      suv -= (n / asp) * side * w * exp(-outside * 5.0);
-      seam = smoothstep(w, w * 0.2, abs(s)) * uTear;
-      seam += exp(-outside * 90.0) * uTear * 0.6;
+      tp = (uv - uTearC) * asp;
+      along = dot(tp, tdir);
+      float taper = 1.0 - smoothstep(uTearLen * 0.45, uTearLen, abs(along));
+      open = uTear * taper;
+      float jag = (vn(vec2(along * 5.0 + uTearSeed, uTearSeed)) - 0.5) * 0.1
+                + (vn(vec2(along * 17.0 - uTearSeed, uTearSeed * 0.7)) - 0.5) * 0.04
+                + (vn(vec2(along * 53.0, uTearSeed + uTime * 0.7)) - 0.5) * 0.012;
+      sd = dot(tp, n) - jag * min(uTear * 1.4, 1.0);
+      float w = 0.075 * open * (0.35 + 0.65 * vn(vec2(along * 2.2 + uTearSeed * 3.0, 2.0)));
+      float a = abs(sd);
+      outside = max(a - w, 0.0);
+      rimD = abs(a - w);
+      suv -= (n / asp) * sign(sd) * w * 1.2 * exp(-outside * 6.0);
+      rift = smoothstep(w, w * 0.6, a) * step(0.0004, w);
+      flick = 0.65 + 0.35 * vn(vec2(along * 38.0, uTime * 9.0));
+      seam = exp(-outside * 60.0) * open;
     }
 
-    /* --- button ripples --- */
-    float light = 0.0;
+        float light = 0.0;
     for (int i = 0; i < 4; i++) {
       vec4 r = uRip[i];
       float t = uTime - r.z;
@@ -194,40 +204,92 @@ const compositeFrag = /* glsl */ `
     if (uWarp > 0.04) {
       vec3 acc = vec3(0.0);
       for (int i = 1; i <= 4; i++) {
-        float k = 1.0 - float(i) * 0.02 * uWarp;
+        float k = 1.0 - float(i) * 0.035 * uWarp;
         acc += texture2D(tScene, 0.5 + (suv - 0.5) * k).rgb;
       }
       col = mix(col, (col + acc) / 5.0, clamp(uWarp, 0.0, 0.8));
     }
 
     col += texture2D(tBloom, suv).rgb * uBloom;
+    if (uRays > 0.001) {
+      vec2 rdir = uRayC - suv;
+      vec3 racc = vec3(0.0);
+      float rsum = 0.0;
+      for (int i = 1; i <= 8; i++) {
+        float k = float(i) / 8.0;
+        float wt = 1.0 - k * 0.85;
+        racc += texture2D(tBloom, suv + rdir * k * 0.4).rgb * wt;
+        rsum += wt;
+      }
+      col += racc / rsum * uRays * 0.7;
+    }
     col *= 1.0 - shadow;
 
-    // light pouring through the seam
-    float stream = vn(vec2(dot((uv - 0.5) * asp, tdir) * 14.0 - uTime * 6.0, uTearSeed));
-    col += seam * mix(vec3(0.45, 0.6, 1.0), vec3(1.0, 0.95, 0.9), stream) * (0.8 + stream);
+    if (open > 0.002) {
+      vec2 g = (tp + vec2(uTime * 0.004, 0.0)) * 110.0;
+      vec2 cell = floor(g);
+      float star = step(0.975, h21(cell + uTearSeed)) * smoothstep(0.32, 0.0, length(fract(g) - 0.5));
+      float neb = vn(tp * 5.0 + uTearSeed) * vn(tp * 11.0 - uTearSeed);
+      vec3 beyond = vec3(0.01, 0.004, 0.03) + neb * vec3(0.45, 0.16, 0.7) + star * vec3(1.2, 1.1, 1.4);
+      beyond += vec3(0.6, 0.4, 0.9) * exp(-abs(sd) * 160.0) * 0.12;
+      col = mix(col, beyond, rift);
+
+      vec2 gp = (tp - n * sign(sd) * 0.04 * open * exp(-outside * 6.0)) * 26.0;
+      vec2 gf = abs(fract(gp) - 0.5);
+      float grid = smoothstep(0.06, 0.0, 0.5 - max(gf.x, gf.y));
+      col += vec3(0.25, 0.65, 1.0) * grid * exp(-outside * 13.0) * open * 0.45 * (1.0 - rift);
+
+      float edge = 1.0 - rift * 0.92;
+      vec3 heat = vec3(1.0, 0.96, 0.86) * exp(-rimD * 520.0) * 1.5
+                + (vec3(1.0, 0.66, 0.24) * exp(-outside * 55.0) * 0.9
+                +  vec3(1.0, 0.3, 0.06) * exp(-outside * 14.0) * 0.3) * edge;
+      col += heat * open * flick;
+
+      float cr = abs(vn(vec2(along * 13.0 + uTearSeed, sd * 13.0)) - 0.5);
+      col += vec3(1.0, 0.72, 0.35) * smoothstep(0.018, 0.0, cr) * exp(-outside * 16.0) * open * 0.8 * (1.0 - rift);
+
+      vec2 eg = vec2(along * 46.0, (abs(sd) - uTime * 0.05) * 46.0);
+      vec2 ec = floor(eg);
+      float ember = step(0.93, h21(ec + uTearSeed * 3.1)) * smoothstep(0.22, 0.0, length(fract(eg) - 0.5));
+      col += vec3(1.0, 0.7, 0.32) * ember * exp(-outside * 9.0) * open * 1.4 * (1.0 - rift);
+    }
     col += light * vec3(0.8, 0.88, 1.0);
 
-    /* --- wormhole --- */
-    if (uTunnel > 0.001) {
+        vec3 sceneCol = col;
+    vec3 tunCol = vec3(0.0);
+    if (uTunnel > 0.001 || uReveal > 0.001) {
       vec2 v = (uv - 0.5) * asp;
       float r = length(v) + 1e-3;
       float a = atan(v.y, v.x);
       float z = 0.32 / r + uTime * 2.4;
-      float sw = a * 1.27 + z * 0.35;
-      float s1 = vn(vec2(sw * 4.0, z * 1.5));
-      float s2 = vn(vec2(sw * 11.0 + 7.0, z * 4.0));
-      float streak = pow(s1, 3.0) * 1.5 + pow(s2, 7.0) * 3.0;
-      vec3 tc = mix(vec3(1.0, 0.5, 0.2), vec3(0.5, 0.68, 1.0), smoothstep(0.15, 0.8, r)) * streak;
+      float streak = 0.0;
+      for (int q = 0; q < 2; q++) {
+        float aa = a + float(q) * 6.2831853;
+        float sw = aa * 1.27 + z * 0.35 + 0.5 / r;
+        float s1 = vn(vec2(sw * 4.0, z * 1.5));
+        float s2 = vn(vec2(sw * 11.0 + 7.0, z * 4.0));
+        float st = pow(s1, 3.0) * 1.5 + pow(s2, 7.0) * 3.0;
+        float wq = (a + 3.1415926) / 6.2831853;
+        streak += st * (q == 0 ? wq : 1.0 - wq);
+      }
+      vec3 tc = mix(vec3(0.72, 0.32, 1.0), vec3(0.3, 0.88, 1.0), smoothstep(0.15, 0.8, r)) * streak;
       tc *= smoothstep(0.02, 0.3, r);
-      tc += vec3(1.0, 0.92, 0.85) * exp(-r * r * 60.0) * 0.8;
+      tc += vec3(1.0, 0.97, 1.0) * exp(-r * r * 140.0) * 2.4 + vec3(0.6, 0.3, 1.0) * exp(-r * r * 30.0) * 0.5;
+      tunCol = tc;
       col = mix(col, tc, uTunnel);
+    }
+    if (uReveal > 0.001 && uReveal < 0.999) {
+      float rr = length((uv - 0.5) * asp);
+      float edgeR = uReveal * 1.3;
+      float inR = smoothstep(edgeR + 0.01, edgeR - 0.04, rr);
+      float ring = exp(-abs(rr - edgeR) * 40.0);
+      vec3 outside = mix(sceneCol, tunCol, 0.9);
+      col = mix(outside, sceneCol, inR) + (vec3(0.62, 0.28, 1.0) * ring + vec3(0.7, 0.95, 1.0) * exp(-abs(rr - edgeR) * 180.0)) * (1.2 - uReveal);
     }
 
     col *= 1.0 + uWarp * 0.15;
-    col += uFlash * vec3(0.9, 0.93, 1.0);
-
     col = 1.0 - exp(-col * 1.25);
+    col = mix(col, vec3(0.97, 0.98, 1.0), clamp(uFlash, 0.0, 1.0));
     float vig = smoothstep(1.2, 0.2, length(c * vec2(uAspect * 0.8, 1.0)));
     col *= mix(0.5, 1.0, vig);
     col += (h21(uv * 1000.0 + fract(uTime * 7.0) * 100.0) - 0.5) * 0.03;
@@ -244,19 +306,15 @@ const warpVert = /* glsl */ `
   const float L = 160.0;
   void main() {
     float z = -mod(aSeed.z * L + uTime * (60.0 + uWarp * 280.0), L) - 2.0;
-    vec3 p = vec3(aSeed.xy, z + aEnd * 30.0 * uWarp);
-    vA = uWarp * smoothstep(-L, -L * 0.5, z) * (1.0 - aEnd * 0.9);
+    vec3 p = vec3(aSeed.xy, z + aEnd * (4.0 + 46.0 * uWarp));
+    vA = uWarp * smoothstep(-L, -L * 0.45, z) * (1.0 - aEnd * 0.95) * 1.6;
     gl_Position = projectionMatrix * vec4(p, 1.0);
   }
 `;
 const warpFrag = /* glsl */ `
   varying float vA;
-  void main() { gl_FragColor = vec4(vec3(0.75, 0.83, 1.0) * vA, 1.0); }
+  void main() { gl_FragColor = vec4(mix(vec3(0.6, 0.75, 1.0), vec3(1.0, 0.95, 0.9), vA) * vA, 1.0); }
 `;
-
-/* ================================================================== */
-/*  Engine                                                             */
-/* ================================================================== */
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => Math.min(Math.max(t, 0), 1);
@@ -287,9 +345,30 @@ export class Space {
   private warpMat: THREE.ShaderMaterial;
 
   worlds: WorldObj[] = [];
-  cluster!: ClusterObj;
+  private disks: GalaxyDisk[] = [];
+  private css?: CSS3DRenderer;
+  private cssScene = new THREE.Scene();
+  private cards: CSS3DObject[] = [];
+  private anchorCam = new THREE.PerspectiveCamera();
+  private aP = new THREE.Vector3();
+  private aL = new THREE.Vector3();
+  private t1 = new THREE.Vector3();
+  private t2 = new THREE.Vector3();
+  private push = 0;
+  private focusInit = false;
+  entering = false;
+  private intro = 0;
+  private cssCam = new THREE.PerspectiveCamera(48, 1, 0.1, 5000);
+  private cP = new THREE.Vector3();
+  private cL = new THREE.Vector3();
+  private fis?: FissureObj;
+  private fisL = 30;
+  private fisRatio = 0.67;
+  private pullT = 0;
+  private pullS = 0;
   system!: SystemObj;
-  pulsar!: PulsarObj;
+  runes!: RunesObj;
+  gates!: GatesObj;
 
   private camPath!: THREE.CatmullRomCurve3;
   private lookPath!: THREE.CatmullRomCurve3;
@@ -307,11 +386,27 @@ export class Space {
   private tearAng = 0.5;
   private tearSeed = 0;
   private tearArmed = true;
+  private tearC = new THREE.Vector2(0.5, 0.5);
+  private tearLen = 3;
+  private manual = 0;
+  private manualHeld = false;
+  private orbitY = 0;
+  private orbitX = 0;
+  private orbitTY = 0;
+  private orbitTX = 0;
+  private orbitHeld = false;
+  private axisY = new THREE.Vector3(0, 1, 0);
+  private axisR = new THREE.Vector3();
   onTear?: () => void;
+    ready: Promise<void> = Promise.resolve();
 
   private mouse = new THREE.Vector2();
   private mouseS = new THREE.Vector2();
   private focusLook = new THREE.Vector3();
+  private focusCam = new THREE.Vector3();
+  private v4 = new THREE.Vector3();
+  private pW = new THREE.Vector3();
+  private lift = new THREE.Vector3(0, 0.18, 0);
   private v1 = new THREE.Vector3();
   private v2 = new THREE.Vector3();
   private v3 = new THREE.Vector3();
@@ -345,7 +440,8 @@ export class Space {
         uTime: { value: 0 }, uAspect: { value: 1 }, uWarp: { value: 0 }, uFlash: { value: 0 },
         uRip: { value: this.ripples }, uBH: { value: new THREE.Vector3(0.5, 0.5, 0.0) }, uLens: { value: 0 },
         uTear: { value: 0 }, uTearAng: { value: 0 }, uTearSeed: { value: 0 }, uTunnel: { value: 0 },
-        uBloom: { value: 0.9 },
+        uTearC: { value: this.tearC }, uTearLen: { value: 3 },
+        uBloom: { value: 0.9 }, uRays: { value: 0 }, uRayC: { value: new THREE.Vector2(0.5, 0.5) }, uReveal: { value: 0 },
       },
       depthTest: false, depthWrite: false,
     });
@@ -360,39 +456,41 @@ export class Space {
     this.scene.add(sk.points);
 
     reseed(11);
-    this.add(0, spiralGalaxy(wq, { R: 34, arms: 2, twist: 2.4, bar: 1, bulge: '#ffe2b0', old: '#ffd9a8', young: '#9cc3ff', hii: '#ff6fa3', dust: '#1a0e08', spin: 0.04, count: 26000 }));
+    this.fis = fissure(q.mobile);
+    this.add(0, this.fis);
     reseed(23);
-    this.add(1, nebula(wq));
+    const isl = buildIslands(wq);
+    reseed(29);
+    const wh = buildWhale(wq);
+    isl.group.add(wh.group);
+    this.add(1, {
+      group: isl.group,
+      mats: [...isl.mats, ...wh.mats],
+      update: (t, dt, c) => { isl.update?.(t, dt, c); wh.update?.(t, dt, c); },
+    });
     reseed(37);
-    this.cluster = cluster(wq, 15);
-    this.add(2, this.cluster);
+    this.runes = buildRunes(wq);
+    this.add(2, this.runes);
     reseed(41);
-    this.add(3, binary(wq));
+    this.gates = buildGates(wq);
+    this.add(3, this.gates);
     reseed(53);
     this.system = planetarySystem(wq);
+    upgradePlanets(this.system.group, this.renderer);
     this.add(4, this.system);
-    reseed(67);
-    this.pulsar = pulsar(wq);
-    this.add(5, this.pulsar);
     reseed(71);
-    this.add(6, blackHole(wq, BH_R));
-    reseed(89);
-    this.add(7, spiralGalaxy(wq, { R: 40, arms: 4, twist: 2.9, bulge: '#fff3dc', old: '#ffe6c4', young: '#8fb8ff', hii: '#ff7fb0', dust: '#120a06', spin: 0.05, count: 28000 }));
+    this.add(5, blackHole(wq, BH_R));
 
-    // tilts
-    this.worlds[0].group.rotation.set(0.95, 0.4, 0.22);
-    this.worlds[2].group.rotation.set(0, 0, 0);
-    this.worlds[3].group.rotation.set(0.32, 0, 0.08);
+    this.worlds[2].group.rotation.set(0.12, 0, 0);
     this.worlds[4].group.rotation.set(0.12, 0, 0);
-    this.worlds[6].group.rotation.set(0.18, 0, 0.1);
-    this.worlds[7].group.rotation.set(0.6, 0.2, -0.3);
+    this.worlds[5].group.rotation.set(0.18, 0, 0.1);
 
     this.warpMat = new THREE.ShaderMaterial({
       vertexShader: warpVert, fragmentShader: warpFrag,
       uniforms: { uTime: { value: 0 }, uWarp: { value: 0 } },
       transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
     });
-    const n = q.mobile ? 200 : 380;
+    const n = q.mobile ? 420 : 900;
     const seeds = new Float32Array(n * 6), ends = new Float32Array(n * 2);
     reseed(5);
     for (let i = 0; i < n; i++) {
@@ -413,6 +511,25 @@ export class Space {
     this.scene.add(this.camera);
 
     this.resize(true);
+
+    const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    void aniso;
+    this.precompile();
+  }
+
+    private precompile() {
+    const shown = this.worlds.map((w) => w.group.visible);
+    this.worlds.forEach((w) => { w.group.visible = true; });
+    const r = this.renderer as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
+    let job: Promise<unknown>;
+    try {
+      job = r.compileAsync ? r.compileAsync(this.scene, this.camera) : Promise.resolve(r.compile(this.scene, this.camera));
+    } catch {
+      job = Promise.resolve();
+    }
+    this.worlds.forEach((w, i) => { w.group.visible = shown[i]; });
+    const photos = Promise.race([Promise.all(this.disks.map((d) => d.ready)), new Promise((r) => setTimeout(r, 2600))]);
+    this.ready = Promise.all([job.catch(() => undefined), photos]).then(() => undefined, () => undefined);
   }
 
   private add(i: number, w: WorldObj) {
@@ -453,7 +570,7 @@ export class Space {
   private buildPaths() {
     const cams: THREE.Vector3[] = [];
     const looks: THREE.Vector3[] = [];
-    for (let i = 0; i <= 6; i++) {
+    for (let i = 0; i < CHAPTERS; i++) {
       cams.push(this.stationCam(i, new THREE.Vector3()));
       looks.push(STATIONS[i].pos.clone());
     }
@@ -485,7 +602,11 @@ export class Space {
       const m = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
       if (m && (m as THREE.ShaderMaterial).uniforms?.uPR) m.uniforms.uPR.value = this.dpr;
     });
+    this.sizeCards();
     const portrait = w / h < 0.9;
+    this.fisRatio = portrait ? 0.9 : 0.67;
+    this.fisL = (portrait ? 90 : 60) * Math.tan(THREE.MathUtils.degToRad(24)) * (w / h) * this.fisRatio;
+    this.fis?.setLength(this.fisL);
     if (portrait !== this.portrait || !this.camPath) {
       this.portrait = portrait;
       this.buildPaths();
@@ -498,12 +619,146 @@ export class Space {
     this.resize(true);
   }
 
-  /** x, y in CSS pixels; only buttons call this */
+      attachPanels(host: HTMLElement, els: HTMLElement[]) {
+    this.css = new CSS3DRenderer();
+    const d = this.css.domElement;
+    d.style.position = 'absolute';
+    d.style.inset = '0';
+    d.style.pointerEvents = 'none';
+    host.appendChild(d);
+    for (const el of els) {
+      const o = new CSS3DObject(el);
+      el.style.userSelect = '';
+      o.visible = false;
+      this.cssScene.add(o);
+      this.cards.push(o);
+    }
+    this.sizeCards();
+  }
+
+  settle() { for (const d of this.disks) d.settle(); }
+
+  private sizeCards() {
+    if (!this.css) return;
+    this.css.setSize(this.width, this.height);
+    for (const o of this.cards) {
+      o.element.style.width = `${this.width}px`;
+      o.element.style.height = `${this.height}px`;
+    }
+  }
+
+    private basePose(pc: number, introE: number, pos: THREE.Vector3, look: THREE.Vector3) {
+    pc = Math.min(Math.max(pc, 0), CHAPTERS - 1);
+    if (pc < 1) {
+      this.stationCam(0, this.t1);
+      this.t2.set(0, 0, -this.fisL * 0.4);
+      if (pc < 0.5) {
+        const g = pc / 0.5;
+        pos.copy(this.t1).lerp(this.t2, g * g);
+        look.copy(pos);
+        look.z -= 60;
+      } else {
+        const g = (pc - 0.5) / 0.5;
+        const lenA = this.stationCam(0, this.t1).distanceTo(this.t2);
+        this.stationCam(1, this.t1);
+        const m = Math.min(3, (2 * lenA) / Math.max(this.t1.distanceTo(this.t2), 1e-3));
+        const he = 3 * g * g - 2 * g * g * g + m * (g - 2 * g * g + g * g * g);
+        pos.copy(this.t2).lerp(this.t1, he);
+        look.copy(this.t2);
+        look.z -= 60;
+        look.lerp(STATIONS[1].pos, smooth(g));
+      }
+    } else {
+      const seg = Math.min(Math.floor(pc), CHAPTERS - 2);
+      const f = pc - seg;
+      const u = (1 + seg + smooth(clamp01(f)) - introE) / (this.camPath.points.length - 1);
+      this.camPath.getPoint(clamp01(u), pos);
+      this.lookPath.getPoint(clamp01(u), look);
+    }
+    const near4 = 1 - Math.min(Math.abs(pc - 4), 1);
+    if (near4 > 0) {
+      const nE = smooth(near4) * 0.96;
+      pos.lerp(this.focusCam, nE);
+      look.lerp(this.focusLook, nE);
+    }
+    pos.lerp(look, this.push * (1 - near4));
+    const hand = (this.reduced ? 0.2 : 1) * Math.min(1.3, Math.max(0.25, pos.distanceTo(look) / 60));
+    pos.x += Math.sin(this.time * 0.11) * 1.2 * hand;
+    pos.y += Math.cos(this.time * 0.09) * 0.8 * hand;
+  }
+
+  private placeCards(pc: number, cam: THREE.PerspectiveCamera) {
+    if (!this.css) return;
+    const tanH = Math.tan(THREE.MathUtils.degToRad(24));
+    const aspect = this.width / Math.max(this.height, 1);
+    this.basePose(pc, Math.pow(this.intro, 2.4), this.cP, this.cL);
+    this.cP.lerp(cam.position, 0.25);
+    const near = Math.min(Math.max(Math.round(pc), 0), this.cards.length - 1);
+    this.basePose(near, 0, this.aP, this.aL);
+    const K = (this.height / 2) / (Math.max(3, this.aP.distanceTo(this.aL) * 0.5) * tanH);
+    const cc = this.cssCam;
+    cc.aspect = aspect;
+    cc.position.copy(this.cP).multiplyScalar(K);
+    this.cL.multiplyScalar(K);
+    cc.lookAt(this.cL);
+    if (cam.view) cc.setViewOffset(cam.view.fullWidth, cam.view.fullHeight, cam.view.offsetX, cam.view.offsetY, cam.view.width, cam.view.height);
+    cc.updateProjectionMatrix();
+    cc.updateMatrixWorld();
+    for (let i = 0; i < this.cards.length; i++) {
+      const o = this.cards[i];
+      if (Math.abs(pc - i) > 0.95) { o.visible = false; continue; }
+      this.basePose(i, 0, this.aP, this.aL);
+      const D = Math.max(3, this.aP.distanceTo(this.aL) * 0.5);
+      this.anchorCam.position.copy(this.aP);
+      this.anchorCam.lookAt(this.aL);
+      const fr = STATIONS[i].frame;
+      const fx = this.portrait ? fr[2] : fr[0];
+      const fy = this.portrait ? fr[3] : fr[1];
+      this.t1.set(2 * fx * D * tanH * aspect, -2 * fy * D * tanH, -D).applyQuaternion(this.anchorCam.quaternion).add(this.aP);
+      o.position.copy(this.t1).multiplyScalar(K);
+      o.quaternion.copy(this.anchorCam.quaternion);
+      o.scale.setScalar(((D * tanH) / (this.height / 2)) * K);
+      this.t2.copy(o.position).applyMatrix4(cc.matrixWorldInverse);
+      o.visible = this.t2.z < -0.5 * K;
+    }
+    this.css.render(this.cssScene, cc);
+  }
+
   ripple(x: number, y: number, power = 1) {
     if (this.reduced) power *= 0.4;
     this.ripples[this.rippleIdx].set(x / this.width, 1 - y / this.height, this.time, power);
     this.rippleIdx = (this.rippleIdx + 1) % this.ripples.length;
   }
+
+    tearAlong(ax: number, ay: number, bx: number, by: number) {
+    if (this.reduced) return;
+    const h = this.height || 1, w = this.width || 1;
+    const dx = (bx - ax) / h, dy = -(by - ay) / h;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.04) return;
+    const tx = dx / len, ty = dy / len;
+    const first = this.manual < 0.05 && !this.manualHeld;
+    this.tearAng = Math.atan2(-tx, ty);
+    this.tearC.set((ax + bx) / 2 / w, 1 - (ay + by) / 2 / h);
+    this.tearLen = len * 0.62 + 0.1;
+    this.manual = Math.min(1, 0.45 + len * 1.4);
+    this.manualHeld = true;
+    if (first) {
+      this.tearSeed = Math.random() * 100;
+      this.onTear?.();
+    }
+  }
+
+    releaseTear() { this.manualHeld = false; }
+
+    orbitBy(dx: number, dy: number) {
+    const k = 3.2 / Math.max(this.height, 1);
+    this.orbitTY = Math.max(-1.3, Math.min(1.3, this.orbitTY - dx * k));
+    this.orbitTX = Math.max(-0.55, Math.min(0.55, this.orbitTX - dy * k));
+    this.orbitHeld = true;
+  }
+
+  releaseOrbit() { this.orbitHeld = false; }
 
   pulse(amount = 1) {
     this.pulseFlash = Math.max(this.pulseFlash, 0.22 * amount);
@@ -511,9 +766,13 @@ export class Space {
 
   setMouse(nx: number, ny: number) { this.mouse.set(nx, ny); }
 
-  setConstellation(i: number, count: number) { this.cluster.setConstellation(i, count); }
+  setSkillGroup(i: number) { this.runes.setGroup(i); }
+
+  setGate(i: number) { this.gates.setActive(i); }
 
   setPlanet(i: number) { this.system.focus = i; }
+
+    setPull(v: number) { this.pullT = Math.min(Math.max(v, 0), 1); }
 
   update(dt: number, progress: number, velocity: number, intro: number) {
     this.time += dt;
@@ -521,78 +780,73 @@ export class Space {
     const cam = this.camera;
     const pc = Math.min(Math.max(progress, 0), CHAPTERS - 1);
     const introE = Math.pow(intro, 2.4);
+    this.intro = intro;
     let tunnel = 0;
     let exitFlash = 0;
-    let seg: number, f: number;
-
-    if (pc <= 6) {
-      seg = Math.min(Math.floor(pc), 5);
-      f = pc - seg;
-      const u = (1 + seg + smooth(clamp01(f)) - introE) / (this.camPath.points.length - 1);
-      this.camPath.getPoint(clamp01(u), this.v1);
-      this.lookPath.getPoint(clamp01(u), this.v2);
-      if (seg === 5 && f >= 1) seg = 6, f = 0;
-    } else {
-      // the wormhole: dive into the hole, come out beside another galaxy
-      seg = 6;
-      f = pc - 6;
-      const bh = STATIONS[6].pos;
-      if (f < 0.5) {
-        const g = f / 0.5;
-        const e = g * g;
-        this.stationCam(6, this.v3);
-        this.v1.copy(this.v3).lerp(this.v2.copy(bh).add(this.v3.clone().sub(bh).normalize().multiplyScalar(BH_R * 0.6)), e);
-        this.v2.copy(bh);
-      } else {
-        const g = (f - 0.5) / 0.5;
-        const e = 1 - Math.pow(1 - g, 3);
-        this.stationCam(7, this.v3);
-        const far = this.v2.copy(STATIONS[7].cam).multiplyScalar(5).add(STATIONS[7].pos);
-        this.v1.copy(far).lerp(this.v3, e);
-        this.v2.copy(STATIONS[7].pos);
-      }
-      tunnel = smooth(clamp01((f - 0.16) / 0.24)) * (1 - smooth(clamp01((f - 0.58) / 0.22)));
-      exitFlash = Math.exp(-Math.pow((f - 0.6) / 0.07, 2)) * 0.9;
+    const seg = Math.min(Math.floor(pc), CHAPTERS - 2);
+    const f = pc - seg;
+    if (pc < 1) {
+      tunnel = smooth(clamp01((pc - 0.3) / 0.12)) * (1 - smooth(clamp01((pc - 0.52) / 0.2))) * (this.entering ? 1 : 0.55);
+      exitFlash = this.entering ? (pc < 0.5 ? smooth(clamp01((pc - 0.478) / 0.022)) : Math.exp(-(pc - 0.5) / 0.07)) * 0.95 : 0;
     }
 
-    // planets chapter: drift the look toward the selected planet
-    const near4 = 1 - Math.min(Math.abs(pc - 4), 1);
-    if (near4 > 0) {
-      this.system.planetPos(this.system.focus, this.v3).applyQuaternion(this.worlds[4].group.quaternion);
-      this.focusLook.lerp(this.v3.multiplyScalar(0.45), 1 - Math.exp(-2.5 * dt));
-      this.v2.addScaledVector(this.focusLook, near4);
-    }
+    const S4 = STATIONS[4].pos;
+    this.system.planetPos(this.system.focus, this.pW).applyQuaternion(this.worlds[4].group.quaternion).add(S4);
+    this.stationCam(4, this.t1);
+    this.v4.copy(this.t1).sub(this.pW).normalize().multiplyScalar(0.6);
+    this.v3.copy(S4).sub(this.pW).normalize().multiplyScalar(0.55);
+    this.v4.add(this.v3).add(this.lift).normalize().multiplyScalar(PLANET_R[this.system.focus] * 6.5).add(this.pW);
+    if (!this.focusInit) { this.focusCam.copy(this.v4); this.focusLook.copy(this.pW); this.focusInit = true; }
+    this.focusCam.lerp(this.v4, 1 - Math.exp(-2.2 * dt));
+    this.focusLook.lerp(this.pW, 1 - Math.exp(-2.6 * dt));
 
-    // breathing camera + pointer parallax
+    this.push = (0.5 - 0.5 * Math.cos(t * 0.045)) * 0.12;
+    this.basePose(pc, introE, this.v1, this.v2);
+    const lookDist = this.v1.distanceTo(this.v2);
+
     this.mouseS.x = damp(this.mouseS.x, this.mouse.x, 2.5, dt);
     this.mouseS.y = damp(this.mouseS.y, this.mouse.y, 2.5, dt);
     const drift = this.reduced ? 0.2 : 1;
-    this.v1.x += (Math.sin(t * 0.11) * 1.2 + this.mouseS.x * 2.6) * drift;
-    this.v1.y += (Math.cos(t * 0.09) * 0.8 - this.mouseS.y * 1.8) * drift;
+    const hand = drift * Math.min(1.3, Math.max(0.25, lookDist / 60));
+    this.v1.x += this.mouseS.x * 2.6 * hand;
+    this.v1.y -= this.mouseS.y * 1.8 * hand;
+    if (!this.orbitHeld) {
+      this.orbitTY = damp(this.orbitTY, 0, 0.55, dt);
+      this.orbitTX = damp(this.orbitTX, 0, 0.55, dt);
+    }
+    this.orbitY = damp(this.orbitY, this.orbitTY, 6, dt);
+    this.orbitX = damp(this.orbitX, this.orbitTX, 6, dt);
+    if (Math.abs(this.orbitY) + Math.abs(this.orbitX) > 1e-4) {
+      this.v4.copy(this.v1).sub(this.v2).applyAxisAngle(this.axisY, this.orbitY);
+      this.axisR.crossVectors(this.v4, this.axisY).normalize();
+      this.v4.applyAxisAngle(this.axisR, this.orbitX);
+      this.v1.copy(this.v2).add(this.v4);
+    }
     cam.position.copy(this.v1);
     cam.lookAt(this.v2);
-    cam.rotateZ(Math.sin(t * 0.07) * 0.012 + this.tear * 0.03 * Math.sign(velocity));
 
-    // travel energy
     const speed = Math.abs(velocity);
-    const target = Math.min(1, speed * 0.7 + introE * 0.9);
-    this.warp = damp(this.warp, target, target > this.warp ? 6 : 2.4, dt);
-    const tearTarget = clamp01((speed - 0.25) * 1.1) * (1 - tunnel);
-    if (tearTarget > 0.15 && this.tearArmed) {
+    const target = Math.min(1, speed * 0.7);
+    this.warp = damp(this.warp, target, target > this.warp ? 6 : 4, dt);
+    const travelTear = 0;
+    if (!this.manualHeld) this.manual = damp(this.manual, 0, 1.4, dt);
+    if (travelTear > 0.15 && this.tearArmed && this.manual < 0.05) {
       this.tearArmed = false;
+      this.tearC.set(0.5, 0.5);
+      this.tearLen = 3;
       this.tearAng = (Math.random() - 0.5) * 1.1 + (Math.random() < 0.5 ? 0 : Math.PI / 2);
       this.tearSeed = Math.random() * 100;
       this.onTear?.();
     }
     if (speed < 0.05) this.tearArmed = true;
+    const tearTarget = Math.max(travelTear, this.manual);
     this.tear = damp(this.tear, this.reduced ? 0 : tearTarget, tearTarget > this.tear ? 7 : 3, dt);
     this.tunnel = tunnel;
 
     const wv = this.reduced ? this.warp * 0.3 : this.warp;
     cam.fov = 48 + wv * 16 + tunnel * 30;
 
-    // subject framing
-    const a = STATIONS[Math.min(seg, 7)], b = STATIONS[Math.min(seg + 1, 7)];
+    const a = STATIONS[seg], b = STATIONS[seg + 1];
     const e = smooth(clamp01(f));
     const fx = this.portrait ? a.frame[2] + (b.frame[2] - a.frame[2]) * e : a.frame[0] + (b.frame[0] - a.frame[0]) * e;
     const fy = this.portrait ? a.frame[3] + (b.frame[3] - a.frame[3]) * e : a.frame[1] + (b.frame[1] - a.frame[1]) * e;
@@ -600,47 +854,55 @@ export class Space {
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
 
-    // background sky follows the chapter's colour
     const nm = this.nebula.material.uniforms;
-    (nm.uA.value as THREE.Color).copy(this.nA[Math.min(seg, 7)]).lerp(this.nA[Math.min(seg + 1, 7)], e);
-    (nm.uB.value as THREE.Color).copy(this.nB[Math.min(seg, 7)]).lerp(this.nB[Math.min(seg + 1, 7)], e);
+    (nm.uA.value as THREE.Color).copy(this.nA[seg]).lerp(this.nA[seg + 1], e);
+    (nm.uB.value as THREE.Color).copy(this.nB[seg]).lerp(this.nB[seg + 1], e);
     this.nebula.position.copy(cam.position);
     this.nebula.rotation.set(Math.sin(pc * 0.6) * 0.3, pc * 0.5 + t * 0.003, 0);
 
     this.skyMat.uniforms.uTime.value = t;
     (this.skyMat.uniforms.uCam.value as THREE.Vector3).copy(cam.position);
 
-    // only the nearby worlds are drawn and animated
+    if (this.fis) {
+      const fs = this.fis.state;
+      this.pullS = damp(this.pullS, this.pullT, this.pullT > this.pullS ? 8 : 3, dt);
+      const breathe = 1 + 0.12 * Math.sin(t * 0.9) + 0.05 * Math.sin(t * 2.3);
+      const opening = 1 + 16 * smooth(clamp01((pc - 0.04) / 0.42));
+      const wake = 0.15 + 0.85 * (1 - Math.pow(2, -10 * (1 - intro)));
+      fs.open = breathe * wake * (1 + this.pullS * 1.4) * opening * (this.portrait ? 1.5 : 1);
+      fs.mouse.set(this.mouseS.x / this.fisRatio, 0);
+      fs.near = this.q.mobile ? 0 : Math.exp(-this.mouseS.y * this.mouseS.y * 6);
+      fs.enter = smooth(clamp01(pc / 0.5));
+    }
+    this.worlds[1].group.scale.setScalar(pc < 1.3 ? 0.25 + 0.75 * smooth(clamp01((pc - 0.42) / 0.5)) : 1);
+
     for (let i = 0; i < this.worlds.length; i++) {
       const w = this.worlds[i];
-      let vis = Math.abs(i - pc) < 1.55;
-      if (i === 7) vis = pc > 6.45;
-      if (i === 6) vis = pc > 5.45 && pc < 6.6;
+      let vis = (i <= pc ? pc - i < 1.15 : i - pc < 0.75) && cam.position.distanceTo(STATIONS[i].pos) < 430;
+      if (i === 0) vis = pc < 0.6 && tunnel < 0.6;
+      if (i === 5) vis = pc > 3.6;
       w.group.visible = vis;
       if (!vis) continue;
       for (const m of w.mats) m.uniforms.uTime.value = t;
       w.update?.(t, dt, cam);
     }
 
-    // pulsar beams sweep past the lens like a lighthouse
-    const near5 = 1 - Math.min(Math.abs(pc - 5), 1);
-    const beam = near5 > 0 ? Math.pow(this.pulsar.beamFacing, 60) * 0.35 * near5 : 0;
+    for (const d of this.disks) d.update(dt);
 
-    // black hole on screen → lensing
-    const bhVis = pc > 5.5 && pc < 6.55;
+    const bhVis = pc > 4.4;
     let lens = 0;
     if (bhVis) {
-      const p = this.v3.copy(STATIONS[6].pos).project(cam);
-      const dist = cam.position.distanceTo(STATIONS[6].pos);
+      const p = this.v3.copy(STATIONS[5].pos).project(cam);
+      const dist = cam.position.distanceTo(STATIONS[5].pos);
       if (p.z < 1 && dist > BH_R * 1.2) {
         const rad = (BH_R / dist) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 0.5;
         (this.composite.uniforms.uBH.value as THREE.Vector3).set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, rad);
-        lens = clamp01((6.55 - pc) * 4) * clamp01((pc - 5.5) * 2);
+        lens = clamp01((pc - 4.4) * 2);
       }
     }
 
     this.pulseFlash = damp(this.pulseFlash, 0, 3, dt);
-    this.flash = this.pulseFlash + beam + exitFlash;
+    this.flash = this.pulseFlash + exitFlash;
 
     this.warpMat.uniforms.uTime.value = t;
     this.warpMat.uniforms.uWarp.value = Math.min(wv + tunnel * 0.5, 1);
@@ -653,9 +915,15 @@ export class Space {
     cu.uTear.value = this.tear;
     cu.uTearAng.value = this.tearAng;
     cu.uTearSeed.value = this.tearSeed;
+    cu.uTearLen.value = this.tearLen;
     cu.uTunnel.value = tunnel;
+    cu.uReveal.value = pc < 1 ? smooth(clamp01((pc - 0.46) / 0.3)) : 0;
+    cu.uRays.value = pc < 0.5 ? (1 - pc * 2) * (1 - introE) : 0;
+    if (cu.uRays.value > 0) {
+      const rp = this.v3.set(0, 0, 0).project(cam);
+      (cu.uRayC.value as THREE.Vector2).set(rp.x * 0.5 + 0.5, rp.y * 0.5 + 0.5);
+    }
 
-    // render: scene → bloom (quarter res) → composite
     const r = this.renderer;
     r.setRenderTarget(this.rt);
     r.render(this.scene, cam);
@@ -675,7 +943,8 @@ export class Space {
     r.setRenderTarget(null);
     r.render(this.quad, this.fsCam);
 
-    this.adapt(dt);
+    this.placeCards(pc, cam);
+    if (speed < 0.05 && tunnel === 0) this.adapt(dt);
   }
 
   private adapt(dt: number) {

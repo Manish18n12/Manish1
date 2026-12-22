@@ -26,69 +26,53 @@ export interface Chapter {
 export const CHAPTERS_TEXT: Chapter[] = [
   {
     numeral: 'Prologue',
-    short: 'Home galaxy',
-    title: 'Home galaxy',
-    world: 'A barred spiral galaxy',
-    line: 'Every journey begins in a home galaxy. Mine is Chennai, where I am finishing a B.Tech in Artificial Intelligence at SRM.',
+    short: 'The rift',
+    title: 'The rift',
+    world: 'A fissure in space',
+    line: '',
   },
   {
     numeral: 'I',
-    short: 'First light',
-    title: 'First light',
-    world: 'A stellar nursery',
-    line: 'Nebulae are clouds of gas where stars are born. This is where I learned to build, one small star at a time.',
+    short: 'Who I am',
+    title: 'Who I am',
+    world: 'Floating islands',
+    line: 'Final-year B.Tech in Artificial Intelligence at SRM, Chennai. I build products end to end, from the database to the screen, and my focus is AI.',
   },
   {
     numeral: 'II',
     short: 'The craft',
     title: 'The craft',
-    world: 'A globular cluster',
-    line: 'A cluster is only a crowd of stars until someone draws the lines. Skills are the same. They start to mean something once they connect.',
+    world: 'Six circles of skill',
+    line: 'Six circles, one craft. Pick a circle to see what I work with.',
   },
   {
     numeral: 'III',
-    short: 'Apprenticeship',
-    title: 'Apprenticeship',
-    world: 'An accreting binary star',
-    line: 'Binary stars orbit a shared centre, and each one shapes the other. My internships worked like that: I grew by building beside people who had done it before.',
+    short: 'Experience',
+    title: 'Experience',
+    world: 'Two ancient gates',
+    line: 'Two internships, two gates I walked through. Each one taught me how real teams build and ship.',
   },
   {
     numeral: 'IV',
     short: 'Worlds I built',
     title: 'Worlds I built',
     world: 'A young planetary system',
-    line: 'Every planet here is something I made from nothing. Pick one and the camera will find it.',
-  },
-  {
-    numeral: 'V',
-    short: 'Signals',
-    title: 'Signals',
-    world: 'A pulsar inside its supernova remnant',
-    line: 'A pulsar flashes so steadily that ships could navigate by it. These are the signals I have sent out so far.',
-  },
-  {
-    numeral: 'VI',
-    short: 'Event horizon',
-    title: 'Event horizon',
-    world: 'A black hole and its accretion disk',
-    line: 'Some ideas pull you in so completely there is no way back. For me, that idea is artificial intelligence.',
+    line: 'Every planet here is something I built. Pick one and the camera flies to it.',
   },
   {
     numeral: 'Epilogue',
-    short: 'The other side',
-    title: 'The other side',
-    world: 'A galaxy past the horizon',
-    line: 'Past every horizon there is another galaxy. I would like to build the next one with you.',
+    short: 'Contact',
+    title: 'Build with me',
+    world: 'The event horizon',
+    line: 'Some ideas pull you in completely. Mine is AI. If yours is too, let\'s talk.',
   },
 ];
 
-// The learning path, in the order the stars were born.
 export const TIMELINE = [
   { when: '2023', what: 'Began B.Tech in Artificial Intelligence', where: 'SRM Institute of Science and Technology' },
-  { when: 'Oct 2024', what: 'Programming in Java, Elite', where: 'NPTEL · IIT Kharagpur' },
-  { when: 'May 2025', what: 'Full-stack development with React and Node.js', where: 'GeeksforGeeks' },
   { when: 'Sep 2025', what: 'First production code, as an intern', where: 'Amdox' },
   { when: 'Oct 2025', what: 'OCI 2025 AI Foundations Associate', where: 'Oracle' },
+  { when: 'Award', what: '1st place, internal AI hackathon', where: 'CINTEL Next Gen AI, SRM' },
   { when: '2027', what: 'Graduating · CGPA 7.95 / 10', where: 'SRM IST, Kattankulathur' },
 ];
 
@@ -113,12 +97,19 @@ export const SKILL_GROUPS: { name: string; items: string[] }[] = [
 
 export const PROJECTS = [
   {
+    title: 'SR Stores',
+    world: 'A world still forming',
+    line: 'Live stock, billing and credit platform for a family grocery store, built solo: a bilingual ordering app, Firestore security rules and 1,000+ automated tests.',
+    stack: ['React Native', 'Expo', 'TypeScript', 'React', 'Vite', 'Firebase'],
+    link: 'https://sr-stores-150a5.web.app',
+    label: 'View live',
+  },
+  {
     title: 'Resume Matcher',
     world: 'An ocean world',
-    line: 'Ranks candidates for a job by blending BM25 keyword scores with semantic search, then Gemini writes a JSON match report from the retrieved evidence only.',
-    stack: ['Python', 'BM25', 'Sentence Transformers', 'ChromaDB', 'Gemini'],
+    line: 'Ranks candidates for a job by blending BM25 keyword scores with semantic search, so paraphrased skills that keyword filters miss still count.',
+    stack: ['Python', 'BM25', 'Sentence Transformers', 'ChromaDB'],
     link: 'https://github.com/Manish18n12/rag-resume-job-matcher',
-    label: 'View code',
   },
   {
     title: 'AI Biomechanics',
@@ -140,14 +131,6 @@ export const PROJECTS = [
     line: 'Type what you want in plain English and get the system command for it.',
     stack: ['Python', 'Generative AI APIs'],
     link: 'https://github.com/Manish18n12',
-  },
-  {
-    title: 'SR Stores',
-    world: 'A world still forming',
-    line: 'Live stock, billing and credit platform for a family grocery store, built solo: a bilingual ordering app, Firestore security rules and 1,000+ automated tests.',
-    stack: ['React Native', 'Expo', 'TypeScript', 'React', 'Vite', 'Firebase'],
-    link: 'https://sr-stores-150a5.web.app',
-    label: 'View live',
   },
 ];
 
