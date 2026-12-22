@@ -421,7 +421,10 @@ export class Space {
     this.reduced = reduced;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
     this.renderer.setClearColor(0x010104, 1);
-    this.dpr = Math.min(window.devicePixelRatio || 1, q.maxDpr);
+    // pixel budget: big or high-density laptop screens start at a resolution the GPU can hold at 60 fps
+    const budget = q.mobile ? 1.3e6 : 2.4e6;
+    const area = Math.max(1, window.innerWidth * window.innerHeight);
+    this.dpr = Math.min(window.devicePixelRatio || 1, q.maxDpr, Math.max(0.75, Math.sqrt(budget / area)));
     this.maxDpr = this.dpr;
 
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
