@@ -32,10 +32,12 @@ export function startTrail(canvas: HTMLCanvasElement) {
   }, { passive: true });
 
   let last = performance.now();
+  let dirty = false;
   const tick = (now: number) => {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    g.clearRect(0, 0, canvas.width, canvas.height);
+    if (ps.length || dirty) g.clearRect(0, 0, canvas.width, canvas.height);
+    dirty = ps.length > 0;
     if (ps.length) {
       g.globalCompositeOperation = 'lighter';
       for (let i = ps.length - 1; i >= 0; i--) {

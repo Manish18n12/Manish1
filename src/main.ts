@@ -1,4 +1,5 @@
 import './style.css';
+import './muse.css';
 import { PROFILE, CHAPTERS_TEXT, TIMELINE, SKILL_GROUPS, PROJECTS, EXPERIENCE } from './content';
 import { Space, CHAPTERS } from './space';
 import { initHaptics, haptic } from './haptics';
@@ -38,8 +39,8 @@ panels.push(`
       <div class="hero-bot">
         <p class="skills r" style="--d:5"><span>RAG &amp; LLM apps</span><i></i><span>Python · Django REST</span><i></i><span>React · Node.js</span><i></i><span>Cloud · DevOps</span></p>
         <div class="pills r" style="--d:6">
-          <a class="featured" href="https://sr-stores-150a5.web.app" target="_blank" rel="noopener"><em>Live</em>SR Stores · grocery platform, built solo, 1,000+ tests ${ext}</a>
-          <a class="featured" href="https://github.com/Manish18n12/rag-resume-job-matcher" target="_blank" rel="noopener"><em>AI</em>Resume Matcher · hybrid BM25 + embeddings RAG ${ext}</a>
+          <a class="featured" href="https://sr-stores-150a5.web.app" target="_blank" rel="noopener"><em>Live</em>SR Stores<span class="long"> · grocery platform, built solo, 1,000+ tests</span><span class="short"> · live, 1,000+ tests</span> ${ext}</a>
+          <a class="featured" href="https://github.com/Manish18n12/rag-resume-job-matcher" target="_blank" rel="noopener"><em>AI</em>Resume Matcher<span class="long"> · hybrid BM25 + embeddings RAG</span><span class="short"> · RAG ranking</span> ${ext}</a>
         </div>
         <div class="actions r" style="--d:7">
           <button class="cta" data-go="1" type="button">Begin the journey ${arrow}</button>
@@ -145,7 +146,7 @@ let space: Space | null = null;
 try {
   space = new Space($('#gl') as HTMLCanvasElement, {
     mobile,
-    maxDpr: mobile ? (weak ? 1.25 : 1.5) : 1.5,
+    maxDpr: mobile ? (weak ? 0.85 : 1.0) : 1.25,
     scale: mobile ? (weak ? 0.38 : 0.5) : 1,
   }, reduced);
 } catch (err) {
@@ -157,7 +158,8 @@ initHaptics();
 const snd = $('.snd');
 snd?.addEventListener('click', () => {
   const on = toggleSound();
-  snd.innerHTML = `<span class="lg">Sound${on ? ' on' : ' off'}</span><span class="sm" aria-hidden="true">${on ? '♪' : '♪̸'}</span>`;
+  const lg = snd.querySelector('.lg');
+  if (lg) lg.textContent = on ? 'Sound on' : 'Sound off';
   snd.setAttribute('aria-pressed', String(on));
 });
 if (!coarse && !reduced) startTrail($('#trail') as HTMLCanvasElement);
@@ -169,7 +171,14 @@ let progress = 0;
 let active = -1;
 let interacted = false;
 
-const readScroll = () => { target = Math.min(Math.max(window.scrollY / sectionH, 0), CHAPTERS - 1); };
+const measure = () => {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  if (max > 0) sectionH = max / (CHAPTERS - 1);
+};
+const readScroll = () => {
+  measure();
+  target = Math.min(Math.max(window.scrollY / sectionH, 0), CHAPTERS - 1);
+};
 let settleTimer = 0;
 let pointerDown = false;
 let entry: { t0: number; dur: number } | null = null;

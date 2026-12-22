@@ -215,8 +215,8 @@ const compositeFrag = /* glsl */ `
       vec2 rdir = uRayC - suv;
       vec3 racc = vec3(0.0);
       float rsum = 0.0;
-      for (int i = 1; i <= 8; i++) {
-        float k = float(i) / 8.0;
+      for (int i = 1; i <= 5; i++) {
+        float k = float(i) / 5.0;
         float wt = 1.0 - k * 0.85;
         racc += texture2D(tBloom, suv + rdir * k * 0.4).rgb * wt;
         rsum += wt;
@@ -414,6 +414,7 @@ export class Space {
   private nB = STATIONS.map((s) => new THREE.Color(s.nebB));
   private frameTimes: number[] = [];
   private lastAdapt = 0;
+  private maxDpr = 1;
 
   constructor(canvas: HTMLCanvasElement, q: Quality, reduced: boolean) {
     this.q = q;
@@ -421,6 +422,7 @@ export class Space {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
     this.renderer.setClearColor(0x010104, 1);
     this.dpr = Math.min(window.devicePixelRatio || 1, q.maxDpr);
+    this.maxDpr = this.dpr;
 
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
     const half = this.renderer.capabilities.isWebGL2 && !!gl.getExtension('EXT_color_buffer_float');
@@ -944,16 +946,22 @@ export class Space {
     r.render(this.quad, this.fsCam);
 
     this.placeCards(pc, cam);
-    if (speed < 0.05 && tunnel === 0) this.adapt(dt);
+    if (tunnel === 0) this.adapt(dt);
   }
 
   private adapt(dt: number) {
     this.frameTimes.push(dt);
     if (this.frameTimes.length > 90) this.frameTimes.shift();
-    if (this.time - this.lastAdapt < 2 || this.frameTimes.length < 60) return;
-    const avg = this.frameTimes.reduce((s, v) => s + v, 0) / this.frameTimes.length;
-    if (avg > 1 / 48 && this.dpr > 0.75) {
-      this.setDpr(Math.max(0.75, this.dpr - 0.25));
+    if (this.time - this.lastAdapt < 1.5 || this.frameTimes.length < 45) return;
+    const sorted = [...this.frameTimes].sort((x, y) => x - y);
+    const p75 = sorted[Math.floor(sorted.length * 0.75)];
+    const minDpr = this.q.mobile ? 0.55 : 0.7;
+    if (p75 > 1 / 52 && this.dpr > minDpr) {
+      this.setDpr(Math.max(minDpr, this.dpr * 0.85));
+      this.lastAdapt = this.time;
+      this.frameTimes.length = 0;
+    } else if (p75 < 1 / 59 && this.dpr < this.maxDpr - 0.01 && this.time - this.lastAdapt > 6) {
+      this.setDpr(Math.min(this.maxDpr, this.dpr + 0.1));
       this.lastAdapt = this.time;
       this.frameTimes.length = 0;
     }

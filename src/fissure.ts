@@ -52,27 +52,31 @@ const FRAG = /* glsl */ `
     float ends = exp(-max(abs(x) - 1.0, 0.0) * 9.0);
     float body = smoothstep(0.0, 0.08, taper);
 
+    vec3 other = vec3(0.0);
+    float a = 0.0;
+    if (inside > 0.001) {
     vec2 v = vec2(x, d * (5.0 / (1.0 + uEnter * 4.0)));
     float r = length(v) + 1e-3;
-    float a = abs(atan(v.y, v.x)) - t * 0.05;
+    a = abs(atan(v.y, v.x)) - t * 0.05;
     float arms = pow(0.5 + 0.5 * sin(a * 3.0 + log(r) * 5.0 - t * 0.2), 6.0) * fbm(vec2(a * 2.0, r * 6.0));
     float neb = fbm(vec2(x * 3.0 + t * 0.02, d * 12.0));
     vec2 sg = vec2(x * 110.0, d * 110.0);
     float sid = h21(floor(sg));
     float star = step(0.955, sid) * smoothstep(0.3, 0.0, length(fract(sg) - 0.5)) * (0.6 + 0.4 * sin(t * 2.0 + sid * 40.0));
     float heart = exp(-r * r * 60.0);
-    vec3 other = vec3(0.004, 0.002, 0.012)
+    other = vec3(0.004, 0.002, 0.012)
                + mix(VIOLET, CYAN, neb) * pow(neb, 3.0) * 0.35
                + mix(VIOLET, CYAN, 0.5 + 0.5 * sin(a)) * arms * 0.5 * exp(-r * 1.5)
                + vec3(1.0) * star * 1.6
                + vec3(1.0, 0.95, 1.0) * heart * 1.2;
 
+    }
     float rimD = abs(ad - w);
     float flick = 0.8 + 0.2 * vn(vec2(x * 40.0, t * 7.0));
     float hair = exp(-ad * 1400.0) * smoothstep(1.1, 0.96, abs(x)) * (1.0 - body) * 1.2;
     vec3 rim = vec3(1.0, 0.97, 1.0) * (exp(-rimD * 1500.0) * 4.0 * body + hair) * flick;
     vec3 glow = (VIOLET * exp(-outd * 55.0) * 0.9 + CYAN * exp(-outd * 16.0) * 0.32 + VIOLET * exp(-outd * 4.0) * 0.07) * (0.25 + 0.75 * taper) * ends;
-    vec3 dust = VIOLET * fbm(vec2(x * 2.0 + t * 0.01, y * 3.0)) * exp(-outd * 1.2) * 0.04;
+    vec3 dust = VIOLET * vn(vec2(x * 2.0 + t * 0.01, y * 3.0)) * exp(-outd * 1.2) * 0.04;
 
     float fx = x + 0.08 * sin(ad * 18.0 + t * 0.4 + x * 2.0);
     float curtain = pow(vn(vec2(fx * 6.0 + t * 0.12, 1.0)), 2.5) * (0.6 + 0.4 * vn(vec2(fx * 2.0 - t * 0.2, 5.0)));
@@ -81,6 +85,7 @@ const FRAG = /* glsl */ `
 
     vec3 glass = vec3(0.0);
     #if WEB
+    if (outd < 0.35 && body > 0.0) {
     vec2 gp = vec2(x * 8.0, y * 10.0) / (1.0 + outd * 5.0);
     vec2 gi = floor(gp), gf = fract(gp);
     float f1 = 8.0, f2 = 8.0;
@@ -94,10 +99,11 @@ const FRAG = /* glsl */ `
     float glint = smoothstep(0.55, 0.95, vn(vec2(x * 5.0 - t * 0.15, y * 4.0 + t * 0.1))) + mouseW * 0.6;
     float web = smoothstep(0.02, 0.0, edge) * exp(-outd * 9.0) * ends * body * (1.0 - inside) * glint;
     glass = mix(CYAN, vec3(1.0), 0.5) * web * 0.6;
+    }
     #endif
 
     vec3 bolt = vec3(0.0);
-    for (int k = 0; k < 3; k++) {
+    if (outd < 0.12) for (int k = 0; k < 3; k++) {
       float fk = float(k);
       float slot = floor(t * 2.2 + fk * 0.37);
       float on = step(0.55, h11(slot * 3.7 + fk * 11.0));
