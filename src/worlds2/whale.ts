@@ -347,7 +347,6 @@ const bodyFrag = /* glsl */ `
     vec3 neb = vec3(0.0);
     neb += nebula(vObj + vRay * 1.2) * 0.55;
     neb += nebula(vObj + vRay * 4.0 + 11.0) * 0.35;
-    neb += nebula(vObj + vRay * 8.0 + 23.0) * 0.22;
     float thick = mix(0.55, 1.0, ndv);              // more depth where we look straight in
     float nl = max(neb.r, max(neb.g, neb.b));
     neb *= sqrt(nl) * 2.4;
@@ -633,7 +632,7 @@ export function build(q: Q): WorldObj {
   whale.add(stars);
 
   // ---- stardust wake (world space, analytic) ----
-  const nTrail = m ? 2600 : 7000;
+  const nTrail = m ? 1800 : 4500;
   const tr = new Float32Array(nTrail * 4), ts = new Float32Array(nTrail), tp = new Float32Array(nTrail * 3);
   for (let i = 0; i < nTrail; i++) {
     tr.set([rnd(), rnd(), rnd(), rnd()], i * 4);

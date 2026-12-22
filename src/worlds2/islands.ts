@@ -425,13 +425,18 @@ const LIGHT_U = /* glsl */ `
 
 const rockVert = /* glsl */ `
   ${ISL_GLSL}
+  ${LIGHT_U}
+  ${NOISE}
   attribute float aIsl; attribute float aZone; attribute float aAO; attribute float aKind;
   varying vec3 vL; varying vec3 vP; varying vec3 vN; varying float vZone; varying float vAO; varying float vKind;
+  varying vec3 vLow; varying vec3 vPL;
   void main() {
     vL = position;
     vec3 p = islPos(position, aIsl);
     vN = islDir(normal, aIsl);
     vP = p; vZone = aZone; vAO = aAO; vKind = aKind;
+    vLow = vec3(fbm(position * 0.22 + 7.0), fbm(position * 0.6 + 3.0), noise(position * 0.15));
+    vPL = pointLights(p, normalize(vN), 0.2);
     gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0);
   }
 `;
@@ -440,12 +445,13 @@ const rockFrag = /* glsl */ `
   ${LIGHT_U}
   ${NOISE}
   varying vec3 vL; varying vec3 vP; varying vec3 vN; varying float vZone; varying float vAO; varying float vKind;
+  varying vec3 vLow; varying vec3 vPL;
   void main() {
     vec3 Ng = normalize(vN);
     float stone = step(0.5, vKind);
     // ---- bump from procedural height (derivative based) ----
-    float hb = fbm(vL * vec3(0.9, 1.6, 0.9)) * 0.9 + noise(vL * 3.7) * 0.22;
-    hb = mix(hb, noise(vL * 2.5) * 0.12, stone);
+    float hb = noise(vL * vec3(1.2, 2.1, 1.2)) * 0.7 + noise(vL * 3.7) * 0.25;
+    hb = mix(hb, hb * 0.2, stone);
     vec3 dpx = dFdx(vP), dpy = dFdy(vP);
     float dhx = dFdx(hb), dhy = dFdy(hb);
     vec3 r1 = cross(dpy, Ng), r2 = cross(Ng, dpx);
@@ -453,7 +459,7 @@ const rockFrag = /* glsl */ `
     vec3 gr = sign(det) * (dhx * r1 + dhy * r2);
     vec3 N = normalize(abs(det) * Ng - gr * 0.55);
 
-    float n1 = fbm(vL * 0.22 + 7.0);
+    float n1 = vLow.x;
     float n2 = noise(vL * 1.3);
     float n3 = noise(vL * 6.0);
     // ---- rock albedo: layered sediment, cool grey-violet with warm ochre bands ----
@@ -479,7 +485,7 @@ const rockFrag = /* glsl */ `
     vec3 stoneC = vec3(0.34, 0.31, 0.34) * (0.8 + 0.4 * n3) * (0.85 + 0.3 * n2);
     alb = mix(alb, stoneC, stone);
     float sMoss = stone * smoothstep(0.55, 0.9, Ng.y + n2 * 0.6) * 0.8;
-    float mpatch = fbm(vL * 0.6 + 3.0);
+    float mpatch = vLow.y;
     mossC *= 0.7 + 0.5 * smoothstep(-0.4, 0.4, mpatch) + 0.2 * n3;
     mossC = mix(mossC, vec3(0.11, 0.09, 0.07), smoothstep(0.25, 0.45, mpatch) * 0.55);
     alb = mix(alb, mossC, max(moss * (1.0 - stone), sMoss));
@@ -498,19 +504,23 @@ const rockFrag = /* glsl */ `
     vec3 sky = mix(vec3(0.06, 0.05, 0.11), vec3(0.15, 0.13, 0.24), N.y * 0.5 + 0.5);
     vec3 lit = uKeyC * kd + sky * ao + uBncC * max(dot(N, uBncD), 0.0) * ao;
     lit += uRimC * max(dot(N, uRimD), 0.0) * 0.45;
-    lit += pointLights(vP, N, 0.2) * mix(0.6, 1.0, ao);
+    lit += vPL * mix(0.6, 1.0, ao);
     vec3 col = alb * lit * mix(0.55, 1.0, ao) + uKeyC * spec;
     // cyan rim from behind
     float fr = pow(1.0 - max(dot(Ng, V), 0.0), 3.0);
     col += uRimC * fr * smoothstep(-0.25, 0.7, dot(Ng, uRimD)) * (0.75 + 0.5 * mossy) * (0.4 + 0.6 * ao);
     // glowing mineral veins in the underside
-    float vn = 1.0 - abs(noise(vL * vec3(0.9, 0.45, 0.9) + vec3(n2 * 0.6)));
-    float vein = pow(vn, 110.0) * smoothstep(-0.5, -0.9, vZone) * (1.0 - stone);
-    vec3 vc = mix(VIOL, CYN, smoothstep(-0.3, 0.3, noise(vL * 0.15)));
-    col += vc * vein * (0.6 + 0.3 * sin(uTime * 0.9 + vL.y * 0.4));
+    float veinMask = smoothstep(-0.5, -0.9, vZone) * (1.0 - stone);
+    if (veinMask > 0.001) {
+      float vn = 1.0 - abs(noise(vL * vec3(0.9, 0.45, 0.9) + vec3(n2 * 0.6)));
+      vec3 vc = mix(VIOL, CYN, smoothstep(-0.3, 0.3, vLow.z));
+      col += vc * pow(vn, 110.0) * veinMask * (0.6 + 0.3 * sin(uTime * 0.9 + vL.y * 0.4));
+    }
     // bioluminescent specks in the moss
-    float sp = smoothstep(0.66, 0.72, noise(vL * 4.5)) * mossy;
-    col += CYN * sp * (0.25 + 0.2 * sin(uTime * 2.0 + vL.x * 3.0));
+    if (mossy > 0.05) {
+      float sp = smoothstep(0.66, 0.72, noise(vL * 4.5)) * mossy;
+      col += CYN * sp * (0.25 + 0.2 * sin(uTime * 2.0 + vL.x * 3.0));
+    }
     // atmospheric depth
     float d = length(uCamL - vP);
     col = mix(col, vec3(0.012, 0.01, 0.03), 1.0 - exp(-d * 0.0035));
@@ -754,6 +764,7 @@ const cloudFrag = /* glsl */ `
   uniform float uTime;
   ${NOISE}
   varying vec2 vUv; varying float vSeed; varying float vDist; varying float vBright;
+  float fbm2(vec3 p) { return noise(p) * 0.62 + noise(p * 2.02) * 0.3 + noise(p * 4.1) * 0.12; }
   void main() {
     vec2 q = vUv;
     float r = length(q);
@@ -761,7 +772,7 @@ const cloudFrag = /* glsl */ `
     if (vBright < 0.0) {
       // nebula glow behind the cluster
       vec3 p = vec3(q * 2.2, vSeed * 9.0 + uTime * 0.01);
-      float n = fbm(p + fbm(p * 1.5) * 0.9);
+      float n = noise(p) * 0.75 + noise(p * 2.3) * 0.25;
       float core = exp(-r * r * 3.2);
       vec3 col = mix(vec3(0.62, 0.36, 1.0), vec3(0.31, 0.86, 1.0), smoothstep(-0.3, 0.5, q.x * 0.5 - q.y * 0.4 + n * 0.8));
       col = mix(col, vec3(1.0, 0.55, 0.4), smoothstep(0.25, 0.6, n) * 0.35 * smoothstep(0.0, -0.6, q.y));
@@ -769,7 +780,7 @@ const cloudFrag = /* glsl */ `
       return;
     }
     vec3 p = vec3(q * vec2(1.4, 2.6) + vec2(uTime * 0.015, 0.0), vSeed * 17.0);
-    float n = fbm(p + vec3(fbm(p * 1.7 + 3.0) * 0.8, 0.0, 0.0));
+    float n = fbm2(p + vec3(noise(p * 1.7 + 3.0) * 0.8, 0.0, 0.0));
     float m = smoothstep(0.0, 0.45, n + 0.32 - r * 0.55) * smoothstep(1.0, 0.45, r);
     vec3 col = mix(vec3(0.62, 0.36, 1.0), vec3(0.31, 0.86, 1.0), smoothstep(-0.2, 0.4, q.x * 0.6 + n + fract(vSeed * 3.0) - 0.5));
     col = mix(col, vec3(1.0, 0.62, 0.42), step(0.85, fract(vSeed * 7.0)) * 0.5);
@@ -812,7 +823,7 @@ export function build(q: Q): WorldObj {
   /* ---- rock: islands, roots, ruins ---- */
   const rockGeos: THREE.BufferGeometry[] = [];
   shapes.forEach((S, i) => {
-    const det = Math.round(defs[i].det * (mobile ? 0.6 : 1));
+    const det = Math.round(defs[i].det * (mobile ? 0.5 : 0.75));
     rockGeos.push(bodyGeo(S, det, i));
     const nSt = Math.round((i === 0 ? 11 : 4 + S.R * 0.6) * (mobile ? 0.6 : 1));
     for (let k = 0; k < nSt; k++) {
@@ -908,7 +919,7 @@ export function build(q: Q): WorldObj {
   gGeo.index = blade.index;
   gGeo.setAttribute('position', blade.attributes.position);
   const iPos: number[] = [], iData: number[] = [];
-  const density = mobile ? 8 : 20;
+  const density = mobile ? 6 : 14;
   const avoid: { isl: number; x: number; z: number; r: number }[] = [{ isl: 0, x: shrineC.x, z: shrineC.y, r: 4.3 }];
   shapes.forEach((S, i) => {
     const count = Math.round(PI * S.R * S.R * density);
