@@ -429,6 +429,24 @@ function frame(now: number) {
 }
 requestAnimationFrame(frame);
 
+if (new URLSearchParams(location.search).has('fps')) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:50;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.7);color:#4fdcff;font:12px/1.4 monospace;pointer-events:none';
+  document.body.appendChild(box);
+  let n = 0, t0 = performance.now(), worst = 0, lastT = t0;
+  const tick = (t: number) => {
+    worst = Math.max(worst, t - lastT);
+    lastT = t;
+    n++;
+    if (t - t0 >= 1000) {
+      box.textContent = `${Math.round((n * 1000) / (t - t0))} fps \u00b7 worst ${Math.round(worst)} ms \u00b7 dpr ${space?.dpr.toFixed(2) ?? '-'}`;
+      n = 0; t0 = t; worst = 0;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 const begin = () => {
   if (started) return;
   started = true;
