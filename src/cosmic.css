@@ -502,3 +502,4 @@ html body .timeline .what { color: #f1ecff; }
   html body .panel[data-i="3"] .line { display: block !important; }
   html body .panel .line { font-size: 15px; line-height: 1.55; }
 }
+@media (min-width: 761px) { html body .p-hero .tagline { max-width: 40em; } }

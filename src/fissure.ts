@@ -66,9 +66,9 @@ const FRAG = /* glsl */ `
     float heart = exp(-r * r * 60.0);
     other = vec3(0.004, 0.002, 0.012)
                + mix(VIOLET, CYAN, neb) * pow(neb, 3.0) * 0.35
-               + mix(VIOLET, CYAN, 0.5 + 0.5 * sin(a)) * arms * 0.5 * exp(-r * 1.5)
+               + mix(VIOLET, CYAN, 0.5 + 0.5 * sin(a)) * arms * (0.12 + 0.38 * uEnter) * exp(-r * 1.5)
                + vec3(1.0) * star * 1.6
-               + vec3(1.0, 0.95, 1.0) * heart * 1.2;
+               + mix(VIOLET * 0.6, vec3(1.0, 0.95, 1.0), uEnter) * heart * (0.12 + 1.08 * uEnter);
 
     }
     float rimD = abs(ad - w);
