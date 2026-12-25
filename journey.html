@@ -17,12 +17,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet" />
-<link rel="preload" as="fetch" href="/journey/hotspots.json?v=3" crossorigin />
+<link rel="preload" as="fetch" href="/journey/hotspots.json?v=4" crossorigin />
 <script>
   // start the first frame downloading before the script boots, sized for this screen
   (function () {
     var t = innerWidth / innerHeight < 0.95 ? 'ph' : 'pc';
-    ['.jpg', '_d.png'].forEach(function (e) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = '/journey/s1_school_' + t + e + '?v=3'; document.head.appendChild(l); });
+    ['.jpg', '_d.png'].forEach(function (e) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = '/journey/s1_school_' + t + e + '?v=4'; document.head.appendChild(l); });
   })();
 </script>
 </head>

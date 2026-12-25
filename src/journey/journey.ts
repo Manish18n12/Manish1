@@ -12,7 +12,7 @@ interface Asset {
 }
 
 const BASE = '/journey/';
-const VER = '?v=3';
+const VER = '?v=4';
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const smooth = (x: number) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };

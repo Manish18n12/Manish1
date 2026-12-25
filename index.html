@@ -112,7 +112,7 @@ h1 em { font-style: italic; }
 addEventListener('load', () => setTimeout(() => {
   fetch('/journey').then((r) => r.text()).then((html) => {
     const t = innerWidth / innerHeight < 0.95 ? 'ph' : 'pc';
-    for (const u of ['/journey/s1_school_' + t + '.jpg?v=3', '/journey/s1_school_' + t + '_d.png?v=3', '/journey/hotspots.json?v=3']) { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); }
+    for (const u of ['/journey/s1_school_' + t + '.jpg?v=4', '/journey/s1_school_' + t + '_d.png?v=4', '/journey/hotspots.json?v=4']) { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); }
     for (const m of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
       const l = document.createElement('link');
       l.rel = 'prefetch';
