@@ -22,7 +22,7 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const OVER = 0.045;
 
 // ---------------------------------------------------------------- timeline (scroll position → scene, progress, cut)
-const INTRO = 0.8, CUT = 0.75, OUTRO = 0.5;
+const INTRO = 0.8, CUT = 0.6, OUTRO = 0.5;
 interface Seg { kind: 'intro' | 'hold' | 'cut' | 'outro'; i: number; start: number; len: number }
 const segs: Seg[] = [];
 let total = 0;
@@ -45,14 +45,14 @@ document.body.innerHTML = `
 <header id="top">
   <a class="brand" href="/" aria-label="Back to start">N Manish Dharshan</a>
   <div id="chap"><span class="n"></span><span class="t"></span></div>
-  <div class="right"><button id="snd" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i><span>Sound</span></button><a class="skip" href="/quick">Quick view</a></div>
+  <div class="right"><a class="cv" href="${CONTACT.resume}" download="Manish_Dharshan_Resume.pdf">Résumé</a><button id="snd" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i><span>Sound</span></button><a class="skip" href="/quick">Quick view</a></div>
 </header>
 <div id="bar" aria-hidden="true">${SCENES.map(() => '<i><b></b></i>').join('')}</div>
 <nav id="rail" aria-label="Chapters">${SCENES.map((s, i) => `<button data-i="${i}"><span>${s.rail}</span></button>`).join('')}</nav>
 <section id="title">
   <p class="kick">A short film</p>
   <h1><span>N Manish</span> <span>Dharshan</span></h1>
-  <p class="sub">The road to AI, from a school in Chengalpattu to what comes next.</p>
+  <p class="sub">Final-year B.Tech AI at SRM. I build RAG and LLM apps end to end. This is how I got here.</p>
   <p class="hint"><span class="m"></span><em>${coarse ? 'Swipe up to begin' : 'Scroll to begin'}</em></p>
 </section>
 <div id="hots"></div>
@@ -198,7 +198,7 @@ let hotEls: { h: Hot; el: HTMLElement }[] = [];
 function buildHots(i: number, a: Asset) {
   hotScene = i;
   hotsEl.innerHTML = '';
-  hotEls = a.hots.map((h) => {
+  hotEls = a.hots.filter((h) => h.href && h.id !== 'door').map((h) => {
     const row = ROWS.includes(h.id);
     const el = document.createElement(h.href ? 'a' : 'button');
     el.className = row ? 'hot row' : 'hot';
@@ -244,10 +244,25 @@ let g = 0, gTarget = 0;
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 const perUnit = () => maxScroll() / total;
 function readScroll() { gTarget = clamp(scrollY / perUnit(), 0, total); }
-addEventListener('scroll', readScroll, { passive: true });
+let settleT = 0, dir = 1;
+addEventListener('scroll', () => {
+  const before = gTarget;
+  readScroll();
+  if (gTarget !== before) dir = gTarget > before ? 1 : -1;
+  clearTimeout(settleT);
+  settleT = window.setTimeout(() => {
+    const sg = segAt(gTarget);
+    if (sg.kind !== 'cut') return;
+    const x = (gTarget - sg.start) / sg.len;
+    if (x < 0.04 || x > 0.96) return;
+    const to = dir < 0 ? sg.start - 0.001 : sg.start + sg.len + 0.02;
+    scrollTo({ top: to * perUnit(), behavior: reduce ? 'auto' : 'smooth' });
+  }, 240);
+}, { passive: true });
 
 let current = 0;
 function jumpTo(i: number) {
+  if (i >= SCENES.length) { scrollTo({ top: maxScroll(), behavior: reduce ? 'auto' : 'smooth' }); return; }
   i = clamp(i, 0, SCENES.length - 1);
   const target = (holdOf(i).start + 0.02) * perUnit();
   if (Math.abs(i - current) <= 1 || reduce) { scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' }); return; }
@@ -268,6 +283,7 @@ bar.addEventListener('click', (e) => {
 });
 addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement) return;
+  if (e.key === ' ' && (e.target as HTMLElement).closest?.('a,button')) return;
   if (['ArrowDown', 'PageDown', 'ArrowRight', ' '].includes(e.key)) { e.preventDefault(); jumpTo(g < INTRO ? 0 : current + 1); }
   else if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); jumpTo(current - 1); }
   else if (e.key === 'Home') { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -311,14 +327,14 @@ if (!coarse) {
 
 // ---------------------------------------------------------------- resize / device switch
 let dpr = 1;
-let lastW = 0, lastH = 0;
+let lastW = 0, lastH = 0, dprCap = 2.75, slow = 0;
 function resize() {
   // phone address bars change the height while scrolling: only re-fit the picture then, never move the scroll
   const barOnly = coarse && innerWidth === lastW && Math.abs(innerHeight - lastH) < 180 && lastH > 0;
   lastW = innerWidth; lastH = innerHeight;
   const nt: Tag = innerWidth / innerHeight < 0.95 ? 'ph' : 'pc';
   if (nt !== tag) { tag = nt; document.documentElement.dataset.tag = tag; hotScene = -1; }
-  dpr = Math.min(devicePixelRatio || 1, coarse ? 2 : 1.75);
+  dpr = Math.min(devicePixelRatio || 1, coarse ? dprCap : 1.75);
   let bar = 0;
   if (tag === 'pc') { const b = (innerHeight - (innerWidth * 9) / 16) / 2; if (b > 0 && b / innerHeight <= 0.12) bar = Math.floor(b); }
   pic.x = 0; pic.y = bar; pic.w = innerWidth; pic.h = innerHeight - 2 * bar;
@@ -348,12 +364,27 @@ function layer(i: number, p: number, now: number): Layer | null {
   };
 }
 
+let lastEvict = 0;
+function evict(keep: number) {
+  for (const k of Object.keys(assets)) {
+    const a = assets[k];
+    const i = SCENES.findIndex((sc) => k.startsWith(sc.id + '_'));
+    const t = k.endsWith('_pc') ? 'pc' : 'ph';
+    if ((t === tag && i >= keep - 1 && i <= keep + 2) || !a.ready) continue;
+    if (film) { if (a.color) film.free(a.color); if (a.depth) film.free(a.depth); }
+    a.video?.pause();
+    delete assets[k];
+    if (hotScene === i) hotScene = -1;
+  }
+}
 let last = performance.now();
 let lastA: Layer | null = null;
 let started = false;
 function frame(now: number) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const raw = now - last;
+  const dt = Math.min(0.05, raw / 1000); last = now;
+  if (coarse && dprCap > 2 && started) { slow = raw > 22 && raw < 200 ? slow + 1 : Math.max(0, slow - 1); if (slow > 45) { dprCap = 2; resize(); } }
   ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 3));
   ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 3));
   g += (gTarget - g) * (1 - Math.exp(-dt * (coarse ? 9 : 6.5)));
@@ -368,22 +399,23 @@ function frame(now: number) {
   else { pA = 1 + x * 0.2; }
   current = iB >= 0 && mix > 0.5 ? iB : iA;
 
-  // keep the next two scenes loading
+  // keep the next two scenes loading, and free scenes far behind or ahead
   asset(iA); if (iA + 1 < SCENES.length) asset(iA + 1); if (iA + 2 < SCENES.length) asset(iA + 2);
+  if (now - lastEvict > 1500) { lastEvict = now; evict(iA); }
 
   const A = layer(iA, pA, now);
   let B: Layer | null = iB >= 0 ? layer(iB, pB, now) : null;
   const cutKind = iB >= 0 ? SCENES[iB].cut || 'depth' : 'depth';
   if (B && A && cutKind === 'light') B.view = A.view; // same camera: the light simply comes on
   if (!started) {
-    if (!A) { if (asset(0).failed) loader.querySelector('span')!.textContent = 'The film is still rendering. Try the quick view.'; return; }
+    if (!(film ? A : asset(iA).ready)) { if (asset(0).failed) loader.querySelector('span')!.textContent = 'The film is still rendering. Try the quick view.'; return; }
     started = true; loader.classList.add('gone'); document.documentElement.classList.add('ready');
   }
   if (film && (A || lastA)) {
     const useA = A || lastA!;
     if (iB >= 0 && !B) B = null;
     film.draw(useA, B, mix, cutKind === 'depth' ? 0 : cutKind === 'light' ? 1 : 2, SCENES[iB >= 0 ? iB : iA].light || [0.5, 0.4],
-      { over: OVER, time: now / 1000, bright, aspect: pic.w / pic.h });
+      { over: OVER, time: reduce ? 0 : now / 1000, bright, aspect: pic.w / pic.h });
     if (A) lastA = A;
   } else if (!film) {
     const src = BASE + `${SCENES[current].id}_${tag}.jpg` + VER;
@@ -393,6 +425,7 @@ function frame(now: number) {
   // ------------- overlays
   titleEl.style.opacity = String(1 - smooth(g / (INTRO * 0.7)));
   titleEl.style.pointerEvents = g < INTRO * 0.5 ? 'auto' : 'none';
+  document.documentElement.classList.toggle('intro', g < INTRO * 0.6);
   setChapter(current);
   setScene(current, (SCENES[current].fx || []).includes('rain'));
   document.documentElement.classList.toggle('chap', seg.kind === 'hold' ? x < 0.42 : seg.kind === 'cut' ? x > 0.55 : false);
@@ -435,6 +468,8 @@ function frame(now: number) {
         el.style.transform = `translate3d(${px - wid / 2}px, ${py - hgt / 2}px, 0)`;
         el.style.pointerEvents = hgt > 14 ? 'auto' : 'none';
       } else el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+      const inPic = ROWS.includes(h.id) ? py > pic.y + 8 && py < pic.y + pic.h - 8 : py > pic.y + 130 && py < pic.y + pic.h - innerHeight * 0.24 && px > 24 && px < innerWidth - 24;
+      el.style.visibility = inPic ? '' : 'hidden';
       el.classList.toggle('left', px > innerWidth * 0.6);
     });
   } else {
@@ -447,6 +482,10 @@ function frame(now: number) {
   document.documentElement.classList.toggle('end', endOn);
 }
 
+const glCanvas = $<HTMLCanvasElement>('#gl');
+glCanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); for (const k of Object.keys(assets)) delete assets[k]; lastA = null; hotScene = -1; });
+glCanvas.addEventListener('webglcontextrestored', () => { try { film = new Film(glCanvas); resize(); } catch { /* stays on the last frame */ } });
+
 // ---------------------------------------------------------------- boot
 (async () => {
   try { meta = await (await fetch(BASE + 'hotspots.json' + VER)).json(); } catch { meta = {}; }
@@ -456,7 +495,9 @@ function frame(now: number) {
   requestAnimationFrame(frame);
   // warm the cache for the whole film once the first scenes are in
   await asset(0).loading;
-  for (let i = 1; i < SCENES.length; i++) { await asset(i).loading; }
+  for (let i = 1; i < SCENES.length; i++) {
+    for (const e of ['.jpg', '_d.png']) { try { await fetch(BASE + `${SCENES[i].id}_${tag}${e}${VER}`); } catch { /* offline */ } }
+  }
 })();
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 (window as unknown as { __j: unknown }).__j = { total, segs, go: (g: number) => { scrollTo({ top: (g / total) * maxScroll(), behavior: 'auto' }); } };

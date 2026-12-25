@@ -94,9 +94,10 @@ void main(){
     vec3 colB = shade(cB, sB, su, zB, fxB, texB, rbB);
     float w; float glow = 0.0;
     if (cut < 0.5) {                         // depth cut: the far world changes first, the near things last, a warm seam travels forward
-      float key = 0.62 * max(zA, zB * 0.6) + 0.38 * vnoise(su * vec2(aspect, 1.0) * 3.5);
+      float key = 0.5 * zA + 0.5 * vnoise(su * vec2(aspect, 1.0) * 2.5);
       float e = mixv * 1.32 - 0.16;
-      w = 1.0 - smoothstep(e - 0.07, e + 0.07, key);
+      w = 1.0 - smoothstep(e - 0.16, e + 0.16, key);
+      w = max(w, smoothstep(0.55, 0.95, mixv));
       float dd = (key - e) / 0.045;
       glow = exp(-dd * dd) * 4.0 * mixv * (1.0 - mixv);
       col = mix(colA, colB, w) + glow * vec3(0.32, 0.22, 0.12);
@@ -104,7 +105,7 @@ void main(){
       float key = length((su - lightP) * vec2(aspect, 1.0)) / 1.3;
       float e = mixv * 1.25 - 0.1;
       w = 1.0 - smoothstep(e - 0.12, e + 0.12, key);
-      float fl = mixv < 0.22 ? 0.55 + 0.45 * sin(mixv * 95.0) : 1.0;
+      float fl = mixv < 0.22 ? 0.6 + 0.4 * sin(time * 38.0) : 1.0;
       col = mix(colA, colB, clamp(w * fl, 0.0, 1.0));
     } else {                                  // fade through dark
       w = smoothstep(0.0, 1.0, mixv);
@@ -123,12 +124,15 @@ export interface Layer { color: WebGLTexture; depth: WebGLTexture; w: number; h:
 
 export class Film {
   gl: WebGLRenderingContext;
+  mips = false;
   prog: WebGLProgram;
   u: Record<string, WebGLUniformLocation | null> = {};
   constructor(public canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+    const opts = { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' as const };
+    const gl2 = canvas.getContext('webgl2', opts) as WebGL2RenderingContext | null;
+    const gl = (gl2 || canvas.getContext('webgl', opts)) as WebGLRenderingContext | null;
     if (!gl) throw new Error('no webgl');
-    this.gl = gl;
+    this.gl = gl; this.mips = !!gl2;
     const sh = (type: number, src: string) => {
       const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
@@ -153,7 +157,9 @@ export class Film {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     const f = lum ? gl.LUMINANCE : gl.RGB;
     gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, img);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    const mip = this.mips && !lum;
+    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -163,6 +169,7 @@ export class Film {
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+    if (this.mips) gl.generateMipmap(gl.TEXTURE_2D);
   }
   free(t: WebGLTexture) { this.gl.deleteTexture(t); }
   resize(w: number, h: number) {
