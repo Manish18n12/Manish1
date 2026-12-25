@@ -10,5 +10,5 @@
     "isolatedModules": true,
     "types": ["vite/client"]
   },
-  "include": ["src/main.ts", "src/space.ts", "src/worlds.ts", "src/haptics.ts", "src/content.ts", "src/env.d.ts"]
+  "include": ["src/main.ts", "src/space.ts", "src/worlds.ts", "src/haptics.ts", "src/content.ts", "src/env.d.ts", "src/journey/journey.ts", "src/journey/gl.ts", "src/journey/story.ts", "src/journey/sound.ts"]
 }

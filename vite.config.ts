@@ -5,8 +5,7 @@ export default defineConfig({
     target: 'es2020',
     chunkSizeWarningLimit: 900,
     rollupOptions: {
-      input: { main: 'index.html', film: 'film.html', quick: 'quick.html' },
-      output: { manualChunks: { three: ['three'] } },
+      input: { main: 'index.html', quick: 'quick.html', journey: 'journey.html' },
     },
   },
 });
