@@ -9,7 +9,10 @@
     "preview": "vite preview --port 4173"
   },
   "dependencies": {
-    "three": "^0.171.0"
+    "@fontsource/cinzel": "^6.0.0",
+    "@fontsource/manrope": "^6.0.0",
+    "three": "^0.171.0",
+    "troika-three-text": "^0.54.0"
   },
   "devDependencies": {
     "@types/three": "^0.171.0",

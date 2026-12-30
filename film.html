@@ -1,175 +1,69 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>N Manish Dharshan · The film</title>
-    <meta name="description" content="N Manish Dharshan, final-year B.Tech AI student (2027). AI engineer and full-stack developer: RAG, LLM apps, REST APIs and React. A journey in eight chapters." />
-    <meta name="theme-color" content="#010104" />
-    <meta property="og:title" content="N Manish Dharshan · The film" />
-    <meta property="og:description" content="A journey in eight chapters, from a home galaxy to the other side of a black hole." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23010104'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23ede6da' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23000'/%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.esahubble.org" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <style>
-      .hud-right { display: flex; gap: 26px; }
-      .hud.top .brand { display: inline-flex; align-items: center; gap: 10px; }
-      .hud.top .brand svg { width: 14px; height: 10px; }
-      body .p-horizon .inner, body .p-end .inner { max-width: min(1040px, 100%); }
-      body .p-horizon .title, body .p-end .title { max-width: 100%; overflow-wrap: anywhere; }
-      body .kicker, body .title { text-shadow: 0 0 14px rgba(1, 1, 4, 0.95), 0 0 3px rgba(1, 1, 4, 0.9); }
-      .hint { margin-top: 18px; font-family: var(--title); font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--ink-3); }
-      body.dragging, body.dragging * { user-select: none; -webkit-user-select: none; }
-      body.orbiting, body.orbiting * { cursor: grabbing; }
-      body.tearing, body.tearing * { cursor: crosshair; }
-      html { scroll-snap-type: none !important; }
-      .snap { scroll-snap-align: none !important; scroll-snap-stop: normal !important; }
-      #loader { transition: opacity 0.45s ease 0s, visibility 0s linear 0.45s !important; }
-      body .panel.on .film .r { transition: opacity 1.4s ease calc(var(--d) * 120ms + 100ms), transform 1.6s var(--ease) calc(var(--d) * 120ms + 100ms); }
-      body.in3d .panel { will-change: auto; transform-origin: 50% 50%; }
-      body.in3d #stage { overflow: hidden; }
-      :root { --violet: #9e5cff; --cyan: #4fdcff; }
-      #trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
-      body.pulling, body.pulling * { cursor: grabbing; }
-      .hud.top { align-items: center; }
-      .hud-mid { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; font-family: var(--title); font-size: 10.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
-      .hud-mid i { width: 6px; height: 6px; border-radius: 50%; background: #6dffb0; box-shadow: 0 0 10px #6dffb0; }
-      body .hud-link.snd { font-family: var(--title); font-size: 11px; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase; color: var(--ink-2); padding: 10px 0 6px; border-bottom: 1px solid var(--rule); }
-      .hud-link.pill { border: 1px solid rgba(79, 220, 255, 0.5); padding: 7px 14px; border-radius: 999px; box-shadow: 0 0 18px rgba(79, 220, 255, 0.15) inset; }
-      #loader .crack { position: absolute; left: 50%; top: 50%; width: 67vw; height: 2px; margin-left: -33.5vw; margin-top: -1px; border-radius: 2px; background: linear-gradient(90deg, rgba(158, 92, 255, 0), #9e5cff 18%, #4fdcff 40%, #fff 50%, #4fdcff 60%, #9e5cff 82%, rgba(158, 92, 255, 0)); box-shadow: 0 0 18px #9e5cff, 0 0 42px rgba(79, 220, 255, 0.6); transform: scaleX(0); animation: crack 1.6s cubic-bezier(0.6, 0, 0.2, 1) 0.1s forwards; }
-      #loader p { position: absolute; left: 0; right: 0; top: calc(50% + 34px); }
-      @keyframes crack { 0% { transform: scaleX(0); opacity: 0.6; } 70% { opacity: 1; } 100% { transform: scaleX(1); opacity: 1; } }
-      body.in3d .p-hero::before { display: none; }
-      body .p-hero .inner { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) var(--gap, clamp(150px, 28vh, 260px)) minmax(0, 1fr); justify-items: center; max-width: 1200px; }
-      body .p-hero .hero-top { align-self: end; display: flex; flex-direction: column; align-items: center; }
-      body .p-hero .hero-bot { align-self: start; display: flex; flex-direction: column; align-items: center; }
-      body.in3d .p-hero { padding-top: 70px; padding-bottom: 70px; }
-      body .p-hero .film { font-size: clamp(30px, 6.6vw, 104px); white-space: nowrap; }
-      body .p-hero .film { display: block; }
-      body .p-hero .film span { display: inline-block; }
-      body .hero-role { margin-top: 12px; font-family: var(--title); font-size: clamp(12px, 1.1vw, 15px); font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink); text-shadow: 0 0 14px rgba(1, 1, 4, 0.95); }
-      body .pills { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; }
-      body .pills .featured { margin-top: 0; }
-      body .p-hero .hint { color: var(--ink-2); }
-      body .tagline { margin-top: 14px; font-family: var(--serif); font-style: italic; font-size: clamp(18px, 2vw, 26px); color: var(--ink); text-shadow: 0 0 18px rgba(1, 1, 4, 0.9); }
-      body .skills { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; font-family: var(--title); font-size: 13px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); text-shadow: 0 0 10px rgba(1, 1, 4, 1), 0 0 3px rgba(1, 1, 4, 1); }
-      body .skills i { width: 4px; height: 4px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
-      body .featured { margin-top: 18px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(158, 92, 255, 0.45); background: rgba(10, 6, 24, 0.78); font-family: var(--serif); font-size: 15px; color: var(--ink); transition: border-color 0.3s, box-shadow 0.3s; }
-      body .featured:hover { border-color: var(--cyan); box-shadow: 0 0 24px rgba(79, 220, 255, 0.25); }
-      body .featured em { font-style: normal; font-family: var(--title); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--cyan); }
-      body .featured svg { width: 10px; height: 10px; }
-      body .p-hero .actions { margin-top: 22px; }
-      body .p-hero .status { margin-top: 16px; }
-      body .p-hero .hint { margin-top: 10px; }
-      html:root { --warm: #b49bff; }
-      body.in3d .panel::before { display: none !important; }
-      body.in3d .panel .inner { text-shadow: 0 0 14px rgba(1, 1, 4, 0.95), 0 0 3px rgba(1, 1, 4, 0.95); }
-      body .cta:not(.ghost) { background: linear-gradient(100deg, #6f3cff 0%, #3a8dff 55%, #2fd4ff 100%); color: #fff; border: 0; box-shadow: 0 0 0 1px rgba(160, 220, 255, 0.35) inset, 0 8px 30px rgba(110, 60, 255, 0.35); }
-      body .cta:not(.ghost):hover { background: linear-gradient(100deg, #8457ff 0%, #4a9dff 55%, #4fdcff 100%); box-shadow: 0 0 0 1px rgba(200, 240, 255, 0.6) inset, 0 10px 40px rgba(79, 220, 255, 0.45); }
-      body .hud-right { align-items: center; }
-      body .hud-right .hud-link { line-height: 1; padding-top: 8px; padding-bottom: 8px; }
-      body .hud-right .hud-link.pill { padding: 8px 14px; border-bottom: 1px solid rgba(79, 220, 255, 0.5); }
-      .hud.bottom { transition: opacity 0.5s ease; }
-      body.at0 .hud.bottom { opacity: 0; }
-      body .p-hero .status i, .hud-mid i { background: #4fdcff; box-shadow: 0 0 10px #4fdcff; }
-      body .p-end .inner { padding-bottom: 70px; }
-      body .endcredits { bottom: 34px; }
-      @media (max-width: 760px) { body .p-end .inner { padding-bottom: 64px; } body .endcredits { bottom: calc(30px + env(safe-area-inset-bottom)); } }
-      body .avatar { display: block; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin-bottom: 18px; box-shadow: 0 0 0 1px rgba(79, 220, 255, 0.55), 0 0 0 5px rgba(158, 92, 255, 0.18), 0 0 34px rgba(158, 92, 255, 0.45); }
-      body .p-end .avatar { width: 84px; height: 84px; margin: 0 auto 16px; }
-      @media (max-width: 760px) { body .avatar { width: 64px; height: 64px; margin-bottom: 12px; } body .p-end .avatar { width: 60px; height: 60px; } }
-      @media (max-height: 820px) and (min-aspect-ratio: 9/10) { body .panel[data-i="1"] .avatar { width: 52px; height: 52px; margin-bottom: 8px; } body .panel[data-i="1"] .timeline li { padding: 4px 0; } }
-      html:root { --ink: #f1ecff; --ink-2: rgba(241, 236, 255, 0.8); --ink-3: rgba(241, 236, 255, 0.52); }
-      body .title, body .film { text-shadow: 0 0 28px rgba(158, 92, 255, 0.35), 0 0 3px rgba(1, 1, 4, 0.9); }
-      body .rail { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
-      body .p-end .mail { color: var(--cyan); }
-      body.atEnd .hud.bottom { opacity: 0; }
-      .hud-link.snd .sm { display: none; font-size: 15px; letter-spacing: 0; }
-      .endcredits small { opacity: 0.6; font-size: 0.85em; }
-      @media (pointer: coarse) { .hint { display: none; } }
-      @media (max-width: 760px), (max-aspect-ratio: 9/10) {
-        #loader .crack { width: 90vw; margin-left: -45vw; }
-        body .p-hero { padding: 92px 20px 92px !important; align-items: stretch !important; }
-        body .p-hero .inner { --gap: clamp(80px, 15vh, 150px); }
-        body .p-hero .film { white-space: normal; font-size: clamp(30px, 10.5vw, 52px); line-height: 1.05; }
-        body .p-hero .film span { display: block; }
-        body .p-hero .kicker { margin-bottom: 12px; }
-        body .tagline { font-size: 18px; margin-top: 10px; }
-        body .skills { font-size: 11px; letter-spacing: 0.12em; gap: 6px 10px; }
-        body .hero-role { font-size: 11px; letter-spacing: 0.2em; margin-top: 8px; }
-        body .pills { gap: 8px; margin-top: 14px; flex-direction: column; align-items: center; }
-        body .featured { font-size: 13px; padding: 8px 14px; gap: 8px; margin-top: 14px; text-align: left; }
-        body .p-hero .actions { margin-top: 16px; }
-        body .p-hero .status { margin-top: 12px; }
-        .hud-mid { top: calc(max(22px, env(safe-area-inset-top)) + 40px); font-size: 9px; letter-spacing: 0.2em; }
-        body .p-hero .status { display: none; }
-        .hud.top .brand .xs, .hud.top .brand { letter-spacing: 0.2em; }
-        body .hud-link.snd { font-size: 10px; letter-spacing: 0.2em; }
-      }
-      @media (max-height: 520px) and (min-aspect-ratio: 9/10) {
-        body.in3d .p-hero { padding-top: 54px; padding-bottom: 40px; }
-        body .p-hero .inner { --gap: 70px; }
-        body .p-hero .skills, body .p-hero .status, body .p-hero .hint, body .pills .featured + .featured { display: none; }
-        body .p-hero .kicker { margin-bottom: 4px; }
-        body .hero-role { margin-top: 4px; font-size: 10px; }
-        body .pills { margin-top: 0; }
-        body .p-hero .film { font-size: clamp(26px, 5.2vw, 44px); }
-        body .tagline { display: none; }
-        body .featured { margin-top: 0; font-size: 12px; padding: 6px 12px; }
-        body .p-hero .actions { margin-top: 10px; }
-        body .p-hero .cta { height: 40px; }
-        .hud-mid { display: none; }
-      }
-      body .hud-link.snd[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); }
-      @media (max-height: 820px) and (min-aspect-ratio: 9/10) {
-        body .panel { padding-top: 92px; padding-bottom: 80px; }
-        body .timeline li { padding: 6px 0; }
-        body .panel .line { margin-top: 12px; }
-        body .panel .title { margin-top: 0; }
-      }
-      @media (max-width: 760px) {
-        .hud-right { gap: 12px; }
-        .xs { display: none; }
-        .hud-link.snd .lg { display: none; }
-        .hud-link.snd .sm { display: inline; }
-        body .p-hero { padding-top: 72px !important; }
-        .hud.top .brand, .hud.top .hud-link { letter-spacing: 0.2em; font-size: 10px; }
-        .hud.top .brand .nm { display: none; }
-      }
-    </style>
-  </head>
-  <body>
-    <canvas id="gl" aria-hidden="true"></canvas>
-    <div class="lb" id="lb-top" aria-hidden="true"></div>
-    <div class="lb" id="lb-bot" aria-hidden="true"></div>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>N Manish Dharshan · The film</title>
+<meta name="description" content="N Manish Dharshan, final-year B.Tech AI student (2027), AI engineer and full-stack developer. A short film through a rift in space: where it began, the craft, two internships, the products I built, and what comes next." />
+<meta name="theme-color" content="#04030b" />
+<meta property="og:title" content="N Manish Dharshan · The film" />
+<meta property="og:description" content="A journey through a rift in space: skills, internships and products, told as a short 3D film." />
+<meta property="og:image" content="https://manish1-ten.vercel.app/film/og.jpg" />
+<meta property="og:url" content="https://manish1-ten.vercel.app/film" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304030b'/%3E%3Cpath d='M10 33 L24 30 L30 34 L38 28 L46 32 L54 30' fill='none' stroke='%2346e0ff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preload" as="fetch" href="/fonts/cinzel-latin-600-normal.woff" crossorigin />
+<link rel="preload" as="fetch" href="/fonts/manrope-latin-500-normal.woff" crossorigin />
+<script>
+  // start the right sky downloading before the script boots
+  (function () {
+    var q = new URLSearchParams(location.search).get('device');
+    var touch = q ? q === 'phone' : matchMedia('(pointer: coarse)').matches;
+    var ph = q ? q === 'phone' : touch && Math.min(screen.width, screen.height) <= 820 && innerHeight >= innerWidth;
+    var t = ph ? 'ph' : 'pc';
+    ['px', 'nx', 'py', 'ny', 'pz', 'nz'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.crossOrigin = 'anonymous'; l.href = '/film/sky/' + t + '_' + f + '.webp'; document.head.appendChild(l); });
+  })();
+</script>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="scroller" aria-hidden="true"></div>
+<div id="loader" aria-hidden="true"><i class="tear"></i><p>Opening the rift</p></div>
 
-    <div id="loader" aria-hidden="true">
-      <i class="crack"></i>
-      <p><span>N Manish Dharshan</span><small>Opening the rift</small></p>
-    </div>
-    <canvas id="trail" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="home" href="/" aria-label="Back to the start"><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M14 5H2M5 1 1 5l4 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>Choose view</span></a>
+  <nav class="right" aria-label="Film controls">
+    <button id="snd" class="lnk" type="button" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i><span>Sound</span></button>
+    <a class="lnk quick" href="/quick">Quick view</a>
+    <a class="lnk pill" href="/Manish_Dharshan_Resume.pdf" download="Manish_Dharshan_Resume.pdf">Résumé</a>
+  </nav>
+</header>
+<nav id="rail" aria-label="Chapters"></nav>
+<div id="chbar" aria-label="Chapters"></div>
 
-    <header class="hud top">
-      <a class="brand" href="/" aria-label="Home"><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M14 5H2M5 1 1 5l4 4" fill="none" stroke="currentColor" stroke-width="1"/></svg><span class="xs">Choose view</span><span class="nm">&nbsp;· N. Manish Dharshan</span></a>
-      <span class="hud-mid"><i></i>AI engineer · Open Jan – Jun 2027</span>
-      <span class="hud-right"><button class="hud-link snd" type="button" aria-pressed="false" aria-label="Sound"><span class="lg">Sound off</span><span class="sm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="slash" d="M3 3l18 18"/></svg></span></button><a class="hud-link" href="/quick">Quick view</a><a class="hud-link resume pill" href="/Manish_Dharshan_Resume.pdf" download="Manish_Dharshan_Resume.pdf">Résumé</a></span>
-    </header>
+<main class="sr">
+  <h1>N Manish Dharshan</h1>
+  <p>AI engineer and full-stack developer. Final-year B.Tech in Artificial Intelligence at SRM IST, Chennai, graduating 2027. Open to January to June 2027 internships.</p>
+  <p><a href="/quick">Read the two-minute quick view</a> · <a href="/Manish_Dharshan_Resume.pdf" download>Download the résumé</a> · <a href="mailto:manish18n12@gmail.com">manish18n12@gmail.com</a> · <a href="https://www.linkedin.com/in/n-manish-dharshan-20b3b3293/">LinkedIn</a> · <a href="https://github.com/Manish18n12">GitHub</a></p>
+  <h2>Chapter I: Where it began</h2>
+  <p>Began a B.Tech in Artificial Intelligence at SRM in 2023. Earned OCI 2025 AI Foundations Associate (Oracle, Oct 2025). Won 1st place at the CINTEL Next Gen AI internal hackathon at SRM. Graduating in 2027 with a CGPA of 7.95 out of 10.</p>
+  <h2>Chapter II: The craft</h2>
+  <p>AI: LLMs, RAG, AI agents, tool calling, MCP, LangChain, Ollama, LLM evaluation, hybrid search, ChromaDB, Gemini and OpenAI APIs. Languages: Python, JavaScript, TypeScript, Java, SQL. Backend: Node.js, Express, FastAPI, Django REST Framework. Frontend: React, Next.js, React Native, Expo. Data: PostgreSQL, MySQL, MongoDB, Firebase. DevOps: Docker, Git, GitHub Actions, CI/CD, testing.</p>
+  <h2>Chapter III: Through the gates</h2>
+  <p>Amdox, Full Stack Developer Intern, Sep to Nov 2025, remote: React and TypeScript interfaces, Node.js and Python REST APIs, MySQL schemas, authentication, Docker deployments and unit tests. 1Stop.ai, Full Stack Developer Intern, remote: database-driven web apps with CRUD and authentication, third-party API integrations.</p>
+  <h2>Chapter IV: Worlds I built</h2>
+  <ul>
+    <li><a href="https://sr-stores-150a5.web.app">SR Stores</a>: retail platform for a family grocery store with an Android admin app, a bilingual ordering site and 1,000+ automated tests.</li>
+    <li><a href="https://github.com/Manish18n12/rag-resume-job-matcher">Resume Matcher</a> (two-person project): RAG pipeline ranking resumes with BM25 plus embeddings in ChromaDB, fused with RRF, served by FastAPI.</li>
+    <li><a href="https://github.com/Manish18n12/forgeAI">ForgeAI</a> (team project): an agent that builds AI agents, tests them with an LLM judge and fixes them.</li>
+    <li>AI Biomechanics: tracks 33 body landmarks from a webcam and coaches posture with Gemini.</li>
+    <li><a href="https://github.com/Manish18n12/EventHub">EventHub</a>: event-ticketing API that reserves seats inside a database transaction.</li>
+  </ul>
+  <h2>Epilogue: Build with me</h2>
+  <p><a href="mailto:manish18n12@gmail.com">Email me</a> · <a href="https://calendly.com/manish18n12/30min">Book a 30-minute call</a></p>
+</main>
 
-    <nav id="rail" class="hud" aria-label="Chapters"></nav>
-
-    <div class="hud bottom" aria-hidden="true">
-      <span id="counter">Prologue</span>
-      <span id="counter-name">Home galaxy</span>
-      <span class="progress"><i id="bar"></i></span>
-    </div>
-
-    <main id="stage"></main>
-    <div id="scroller" aria-hidden="true"></div>
-    <div id="toast" role="status" aria-live="polite"></div>
-
-    <script type="module" src="/src/main.ts"></script>
-    <script defer src="/_vercel/insights/script.js"></script>
-  </body>
+<script type="module" src="/src/film/main.ts"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
 </html>

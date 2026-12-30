@@ -107,6 +107,7 @@ export const PROJECTS = [
   {
     title: 'Resume Matcher',
     world: 'An ocean world',
+    team: 'Two-person project',
     line: 'RAG pipeline that ranks resumes for a job: BM25 plus MiniLM embeddings in ChromaDB, fused with RRF, evaluated with Hit@k and MRR, served by FastAPI.',
     stack: ['Python', 'FastAPI', 'ChromaDB', 'Gemini API'],
     link: 'https://github.com/Manish18n12/rag-resume-job-matcher',
@@ -114,6 +115,7 @@ export const PROJECTS = [
   {
     title: 'ForgeAI',
     world: 'A forge world',
+    team: 'Team project, co-built',
     line: 'An agent that builds AI agents: it writes 20+ test cases from your documents, scores answers with an LLM judge and fixes the agent in up to 3 rounds.',
     stack: ['Python', 'Ollama', 'Streamlit', 'pytest'],
     link: 'https://github.com/Manish18n12/forgeAI',
